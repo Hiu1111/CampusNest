@@ -1,6 +1,6 @@
 # Launch checklist
 
-Ticked items were done and checked on 2026-12-25. The rest need the owner.
+Ticked items were done and checked by 2026-12-26. The rest need the owner.
 
 ## Ready
 
@@ -12,13 +12,14 @@ Ticked items were done and checked on 2026-12-25. The rest need the owner.
 - [x] CI and deployment files written
 - [x] Local Git repository checked: no keys, `.env`, contact details or databases
 
-## Before publishing the code
+## Publishing the code
 
-- [ ] Read the files once as a stranger would. `CampusNest_Build_Plan.md` and `PROGRESS.md` will be public
+- [ ] Read the files once as a stranger would. `CampusNest_Build_Plan.md` and `PROGRESS.md` are public
 - [ ] Decide the name in `LICENSE`. It says "CampusNest contributors"
-- [ ] Create the public GitHub repository and push
-- [ ] Confirm every CI check passes. The workflow and Docker image have never run
-- [ ] Turn on private vulnerability reporting and secret scanning
+- [x] Create the public GitHub repository and push
+- [x] Confirm every CI check passes, including the Docker image build
+- [x] Secret scanning and push protection are on
+- [ ] Turn on private vulnerability reporting, in the repository's security settings
 
 ## Before a demo site
 
@@ -28,7 +29,7 @@ Ticked items were done and checked on 2026-12-25. The rest need the owner.
 
 ## Before showing real listings to anyone else
 
-- [ ] Code is public, as Transitous requires
+- [x] Code is public, as Transitous requires
 - [ ] Read [RentCast's API terms](https://www.rentcast.io/terms-api) yourself and confirm they fit the pilot
 - [ ] Paid hosting with a permanent disk, approved by the owner
 - [ ] One RentCast key used in one place, with the monthly limit set to match

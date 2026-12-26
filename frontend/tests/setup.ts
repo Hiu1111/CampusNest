@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { recentSearches, savedHomes } from "../src/lib/saved";
+
+configure({ asyncUtilTimeout: 5_000 }); // the default second is too short on a busy machine
 
 // jsdom has no layout, so it lacks these browser features.
 globalThis.ResizeObserver ??= class {

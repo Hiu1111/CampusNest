@@ -121,6 +121,8 @@ test("search with the keyboard only", async ({ page, isMobile }) => {
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("group", { name: "Campus", exact: true })).toContainText("Tandon");
+  // The campus box is gone, so focus moves to the button that replaced it, one frame later.
+  await expect(page.getByRole("button", { name: /^Change/ })).toBeFocused();
   await page.getByLabel("Monthly budget").focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
