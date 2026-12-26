@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-ai.txt
+pytest>=8,<10
+mypy>=1.11,<3

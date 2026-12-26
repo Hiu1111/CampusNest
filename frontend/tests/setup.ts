@@ -1,0 +1,27 @@
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
+import { recentSearches, savedHomes } from "../src/lib/saved";
+
+// jsdom has no layout, so it lacks these browser features.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+Element.prototype.scrollIntoView ??= () => {};
+
+afterEach(() => {
+  cleanup();
+  savedHomes.set([]);
+  recentSearches.set([]);
+  vi.unstubAllGlobals();
+});
+
+// jsdom has <dialog> but not its methods. The browser tests cover the real ones.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};

@@ -1,0 +1,21 @@
+# Private: keys, contact details and settings
+.env
+.env.*
+!.env.example
+
+# Saved listings, routes and request counts
+*.db
+*.db-*
+*.sqlite*
+
+# Made by tools
+.DS_Store
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.claude/

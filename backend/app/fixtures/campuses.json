@@ -1,0 +1,126 @@
+[
+  {
+    "id": "nyu-tandon",
+    "university_name": "New York University",
+    "campus_name": "Tandon School of Engineering",
+    "city": "Brooklyn",
+    "state": "NY",
+    "latitude": 40.69437,
+    "longitude": -73.98675,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "NYU",
+      "Polytechnic",
+      "MetroTech"
+    ],
+    "timezone": "America/New_York"
+  },
+  {
+    "id": "nyu-washington-square",
+    "university_name": "New York University",
+    "campus_name": "Washington Square",
+    "city": "New York",
+    "state": "NY",
+    "latitude": 40.7309,
+    "longitude": -73.9976,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "NYU",
+      "Manhattan",
+      "Greenwich Village",
+      "main campus"
+    ],
+    "timezone": "America/New_York"
+  },
+  {
+    "id": "northeastern-boston",
+    "university_name": "Northeastern University",
+    "campus_name": "Boston",
+    "city": "Boston",
+    "state": "MA",
+    "latitude": 42.33895,
+    "longitude": -71.08939,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "NEU",
+      "Massachusetts",
+      "main campus"
+    ],
+    "timezone": "America/New_York"
+  },
+  {
+    "id": "northeastern-oakland",
+    "university_name": "Northeastern University",
+    "campus_name": "Oakland",
+    "city": "Oakland",
+    "state": "CA",
+    "latitude": 37.77991,
+    "longitude": -122.18347,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "NEU",
+      "Mills College",
+      "California"
+    ],
+    "timezone": "America/Los_Angeles",
+    "driving_entrance": {
+      "latitude": 37.78284,
+      "longitude": -122.18703,
+      "label": "the Richards Road gate"
+    }
+  },
+  {
+    "id": "uconn-storrs",
+    "university_name": "University of Connecticut",
+    "campus_name": "Storrs",
+    "city": "Storrs",
+    "state": "CT",
+    "latitude": 41.80667,
+    "longitude": -72.25184,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "UConn",
+      "Mansfield",
+      "main campus"
+    ],
+    "timezone": "America/New_York",
+    "local_transit_data": false
+  },
+  {
+    "id": "uconn-hartford",
+    "university_name": "University of Connecticut",
+    "campus_name": "Hartford",
+    "city": "Hartford",
+    "state": "CT",
+    "latitude": 41.76256,
+    "longitude": -72.67217,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "UConn"
+    ],
+    "timezone": "America/New_York",
+    "local_transit_data": false
+  },
+  {
+    "id": "uconn-stamford",
+    "university_name": "University of Connecticut",
+    "campus_name": "Stamford",
+    "city": "Stamford",
+    "state": "CT",
+    "latitude": 41.05578,
+    "longitude": -73.54258,
+    "source": "CampusNest curated catalog; coordinates from OpenStreetMap (ODbL)",
+    "checked_at": "2026-12-25",
+    "aliases": [
+      "UConn"
+    ],
+    "timezone": "America/New_York",
+    "local_transit_data": false
+  }
+]

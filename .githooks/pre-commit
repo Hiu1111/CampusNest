@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit that contains a key, contact detail or database.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_private.py"

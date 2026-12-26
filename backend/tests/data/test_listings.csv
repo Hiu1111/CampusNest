@@ -1,0 +1,7 @@
+external_id,title,address_or_area,campus_id,latitude,longitude,housing_type,rent_scope,rent_usd,rent_period,bedrooms,bathrooms,utilities_usd,mandatory_monthly_fees_usd,one_time_fees_usd,available_from,listing_status,source_url,source_checked_at
+T-1,TEST ONLY weekly room,"1 Test Street, Apt 1, Brooklyn, NY",,40.6950,-73.9860,private_room,,300,week,1,1,,0,300,2027-01-15,listed,https://example.com/t-1,2026-12-24
+T-2,TEST ONLY studio,"2 Test Street, Apt 2, Brooklyn, NY",,40.6960,-73.9850,studio,,"$1,700.50",month,,1,90,25,,,unknown,https://example.com/t-2,2026-12-24T09:30:00Z
+T-3,TEST ONLY two-bedroom,"3 Test Street, Unit A, Brooklyn, NY",nyu-tandon,,,shared_apartment,whole_unit,36000,year,2,1,,,,2027-02-01,listed,https://example.com/t-3,2026-12-24
+T-4,TEST ONLY old check,"4 Test Street, Brooklyn, NY",nyu-tandon,,,private_room,,900,month,1,1,0,0,0,,listed,https://example.com/t-4,2026-01-02
+T-5,TEST ONLY taken room,"5 Test Street, Brooklyn, NY",nyu-tandon,,,private_room,,950,month,1,1,0,0,0,,unavailable,https://example.com/t-5,2026-12-24
+T-1,TEST ONLY weekly room (repeat),"1 Test Street, Apt 1, Brooklyn, NY",,40.6950,-73.9860,private_room,,310,week,1,1,,0,300,2027-01-15,listed,https://example.com/t-1,2026-12-20

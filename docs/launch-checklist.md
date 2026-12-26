@@ -1,0 +1,50 @@
+# Launch checklist
+
+Ticked items were done and checked on 2026-12-25. The rest need the owner.
+
+## Ready
+
+- [x] Search, map, compare, saved homes and recent searches work on desktop and phone sizes
+- [x] All automated tests pass without outside services
+- [x] No known accessibility problems found by axe on the main pages; search works by keyboard alone
+- [x] Security review, rate limits, size limits and safe errors
+- [x] MIT license, README, architecture, deployment guide
+- [x] CI and deployment files written
+- [x] Local Git repository checked: no keys, `.env`, contact details or databases
+
+## Before publishing the code
+
+- [ ] Read the files once as a stranger would. `CampusNest_Build_Plan.md` and `PROGRESS.md` will be public
+- [ ] Decide the name in `LICENSE`. It says "CampusNest contributors"
+- [ ] Create the public GitHub repository and push
+- [ ] Confirm every CI check passes. The workflow and Docker image have never run
+- [ ] Turn on private vulnerability reporting and secret scanning
+
+## Before a demo site
+
+- [ ] Agree to Render's terms, or choose another host
+- [ ] Deploy using the [guide](deployment.md), then do its "After deploying" checks
+- [ ] Check the visitor address setting
+
+## Before showing real listings to anyone else
+
+- [ ] Code is public, as Transitous requires
+- [ ] Read [RentCast's API terms](https://www.rentcast.io/terms-api) yourself and confirm they fit the pilot
+- [ ] Paid hosting with a permanent disk, approved by the owner
+- [ ] One RentCast key used in one place, with the monthly limit set to match
+- [ ] A map host suited to the traffic
+- [ ] Spot-check at least 10 listings by hand: address, rent, and whether it's really available
+- [ ] Try it on a real iPhone and Android phone, in Safari and Firefox, and with a screen reader
+
+RentCast allows about 40 requests a month here. That covers all 7 campuses refreshed weekly, however many people search.
+Commutes allow 100 searches a day that need new times.
+
+## Pilot
+
+- [ ] Set up a short feedback form and put its address in `VITE_FEEDBACK_URL`
+- [ ] Invite 5 to 10 students who want to take part. Tell them what the feedback is for and that it's optional
+- [ ] Follow the [pilot guide](pilot.md) and record real numbers only
+
+## Optional AI
+
+- [ ] Try real answers with your own Anthropic sign-in or key before turning it on for anyone. It has never run live

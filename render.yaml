@@ -1,0 +1,60 @@
+# Render blueprint: a demo-only site on free plans. Nothing deploys until you connect it yourself.
+# Read docs/deployment.md first, above all before showing live listings.
+services:
+  - type: web
+    name: campusnest-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off" # change to checksPass to deploy after the tests pass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LISTING_MODE
+        value: demo
+      - key: ROUTING_PROVIDER
+        value: none
+      - key: LLM_PROVIDER
+        value: none
+      - key: TRUSTED_PROXIES
+        value: "1"
+      - key: FRONTEND_ORIGIN # the website's address, such as https://campusnest.onrender.com
+        sync: false
+
+  - type: web
+    name: campusnest
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_BASE_URL # the API's address, such as https://campusnest-api.onrender.com
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: frame-ancestors 'none' # the page itself sets the rest
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin # OpenStreetMap needs to see which site asks
+      - path: /*
+        name: Permissions-Policy
+        value: geolocation=(), camera=(), microphone=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

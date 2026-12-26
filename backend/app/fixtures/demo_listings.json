@@ -1,0 +1,519 @@
+{
+  "notice": "Demo - fictional data. No listing, price, or commute time here is real. Coordinates are the middle of a real neighborhood (OpenStreetMap, ODbL), not a home.",
+  "defaults": {
+    "provider": "campusnest-demo",
+    "source_name": "CampusNest demo data",
+    "rent_period": "month",
+    "source_kind": "demo",
+    "source_url": null,
+    "source_checked_at": "2026-12-25T00:00:00Z",
+    "location_precision": "area"
+  },
+  "listings": [
+    {
+      "id": "demo-01",
+      "external_id": "DEMO-01",
+      "title": "Private room in a 3-bedroom walk-up",
+      "address_or_area": "Fort Greene, Brooklyn, NY",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 145000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 9500,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 145000,
+      "available_from": "2027-01-15",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 14,
+          "transit": 11,
+          "driving": 8
+        },
+        "nyu-washington-square": {
+          "walking": 75,
+          "transit": 28,
+          "driving": 24
+        }
+      },
+      "latitude": 40.6908,
+      "longitude": -73.9766
+    },
+    {
+      "id": "demo-02",
+      "external_id": "DEMO-02",
+      "title": "Furnished room in an elevator building",
+      "address_or_area": "Downtown Brooklyn, NY",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 172500,
+      "bedrooms": 1,
+      "bathrooms": 1.5,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": 4000,
+      "one_time_fees_cents": 50000,
+      "available_from": "2027-01-01",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 8,
+          "transit": 9,
+          "driving": 6
+        }
+      },
+      "latitude": 40.6916,
+      "longitude": -73.9868
+    },
+    {
+      "id": "demo-03",
+      "external_id": "DEMO-02",
+      "title": "Furnished room, elevator building",
+      "address_or_area": "Downtown Brooklyn, NY",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 172500,
+      "bedrooms": 1,
+      "bathrooms": 1.5,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": 4000,
+      "one_time_fees_cents": 50000,
+      "available_from": "2027-01-01",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 8,
+          "transit": 9,
+          "driving": 6
+        }
+      },
+      "latitude": 40.6916,
+      "longitude": -73.9868
+    },
+    {
+      "id": "demo-04",
+      "external_id": "DEMO-04",
+      "title": "Garden-level studio",
+      "address_or_area": "Brooklyn Heights, Brooklyn, NY",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 285000,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": 11000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 285000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 12,
+          "transit": 10,
+          "driving": 7
+        },
+        "nyu-washington-square": {
+          "walking": 60,
+          "transit": 22,
+          "driving": 18
+        }
+      },
+      "latitude": 40.6959,
+      "longitude": -73.9947
+    },
+    {
+      "id": "demo-05",
+      "external_id": "DEMO-05",
+      "title": "Share of a 4-bedroom loft",
+      "address_or_area": "Bushwick, Brooklyn, NY",
+      "housing_type": "shared_apartment",
+      "rent_scope": "per_person",
+      "rent_cents": 118000,
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "utilities_cents": 8000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 118000,
+      "available_from": "2027-01-10",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 85,
+          "transit": 32,
+          "driving": 26
+        },
+        "nyu-washington-square": {
+          "walking": 110,
+          "transit": 34,
+          "driving": 30
+        }
+      },
+      "latitude": 40.6943,
+      "longitude": -73.9187
+    },
+    {
+      "id": "demo-06",
+      "external_id": "DEMO-06",
+      "title": "Compact studio with building amenities",
+      "address_or_area": "Sunset Park, Brooklyn, NY",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 175000,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": 9000,
+      "mandatory_monthly_fees_cents": 7500,
+      "one_time_fees_cents": null,
+      "available_from": "2027-01-20",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 70,
+          "transit": 24,
+          "driving": 18
+        }
+      },
+      "latitude": 40.6442,
+      "longitude": -74.0076
+    },
+    {
+      "id": "demo-07",
+      "external_id": "DEMO-07",
+      "title": "Share of a 3-bedroom apartment",
+      "address_or_area": "Crown Heights, Brooklyn, NY",
+      "housing_type": "shared_apartment",
+      "rent_scope": "per_person",
+      "rent_cents": 132500,
+      "bedrooms": 1,
+      "bathrooms": null,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": null,
+      "one_time_fees_cents": null,
+      "available_from": "2027-02-15",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 55,
+          "transit": 21,
+          "driving": 17
+        }
+      },
+      "latitude": 40.6675,
+      "longitude": -73.9436
+    },
+    {
+      "id": "demo-08",
+      "external_id": "DEMO-08",
+      "title": "Room in a 2-bedroom, utilities included",
+      "address_or_area": "East Village, New York, NY",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 179000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 0,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 179000,
+      "available_from": "2027-01-05",
+      "demo_commutes": {
+        "nyu-washington-square": {
+          "walking": 13,
+          "transit": 11,
+          "driving": 9
+        },
+        "nyu-tandon": {
+          "walking": 65,
+          "transit": 25,
+          "driving": 18
+        }
+      },
+      "latitude": 40.7293,
+      "longitude": -73.9874
+    },
+    {
+      "id": "demo-09",
+      "external_id": "DEMO-09",
+      "title": "Entire 2-bedroom to share",
+      "address_or_area": "Lower East Side, New York, NY",
+      "housing_type": "shared_apartment",
+      "rent_scope": "whole_unit",
+      "rent_cents": 420000,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "utilities_cents": 16000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 420000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "nyu-washington-square": {
+          "walking": 24,
+          "transit": 16,
+          "driving": 12
+        },
+        "nyu-tandon": {
+          "walking": 50,
+          "transit": 20,
+          "driving": 14
+        }
+      },
+      "latitude": 40.7159,
+      "longitude": -73.9868
+    },
+    {
+      "id": "demo-10",
+      "external_id": "DEMO-10",
+      "title": "Private room in a triple-decker",
+      "address_or_area": "Mission Hill, Boston, MA",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 125000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 7000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 125000,
+      "available_from": "2027-01-01",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 12,
+          "transit": 9,
+          "driving": 6
+        }
+      },
+      "latitude": 42.3333,
+      "longitude": -71.102
+    },
+    {
+      "id": "demo-11",
+      "external_id": "DEMO-11",
+      "title": "Top-floor studio",
+      "address_or_area": "Fenway, Boston, MA",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 235000,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 235000,
+      "available_from": "2027-01-15",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 9,
+          "transit": 8,
+          "driving": 5
+        }
+      },
+      "latitude": 42.3488,
+      "longitude": -71.0972
+    },
+    {
+      "id": "demo-12",
+      "external_id": "DEMO-12",
+      "title": "Share of a 4-bedroom apartment",
+      "address_or_area": "Roxbury Crossing, Boston, MA",
+      "housing_type": "shared_apartment",
+      "rent_scope": "per_person",
+      "rent_cents": 105000,
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "utilities_cents": 8500,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 105000,
+      "available_from": "2027-01-08",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 22,
+          "transit": 13,
+          "driving": 9
+        }
+      },
+      "latitude": 42.331,
+      "longitude": -71.0958
+    },
+    {
+      "id": "demo-13",
+      "external_id": "DEMO-13",
+      "title": "Quiet room near the park",
+      "address_or_area": "Jamaica Plain, Boston, MA",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 110000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 7500,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 110000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 48,
+          "transit": null,
+          "driving": 14
+        }
+      },
+      "latitude": 42.3116,
+      "longitude": -71.1144
+    },
+    {
+      "id": "demo-14",
+      "external_id": "DEMO-14",
+      "title": "Entire 2-bedroom to share",
+      "address_or_area": "Allston, Boston, MA",
+      "housing_type": "shared_apartment",
+      "rent_scope": "whole_unit",
+      "rent_cents": 310000,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "utilities_cents": 15000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 620000,
+      "available_from": "2027-09-01",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 62,
+          "transit": 35,
+          "driving": 17
+        }
+      },
+      "latitude": 42.353,
+      "longitude": -71.1321
+    },
+    {
+      "id": "demo-15",
+      "external_id": "DEMO-15",
+      "title": "Room in a shared house, utilities included",
+      "address_or_area": "Storrs, CT",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 80000,
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "utilities_cents": 0,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 80000,
+      "available_from": "2027-01-10",
+      "demo_commutes": {
+        "uconn-storrs": {
+          "walking": 18,
+          "transit": 10,
+          "driving": 5
+        }
+      },
+      "latitude": 41.8086,
+      "longitude": -72.2513
+    },
+    {
+      "id": "demo-16",
+      "external_id": "DEMO-16",
+      "title": "Studio over a garage",
+      "address_or_area": "Mansfield, CT",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 125000,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": 2500,
+      "one_time_fees_cents": 125000,
+      "available_from": "2027-01-15",
+      "demo_commutes": {
+        "uconn-storrs": {
+          "walking": null,
+          "transit": null,
+          "driving": 9
+        }
+      },
+      "latitude": 41.7778,
+      "longitude": -72.2111
+    },
+    {
+      "id": "demo-17",
+      "external_id": "DEMO-17",
+      "title": "Entire 2-bedroom to share",
+      "address_or_area": "Willimantic, CT",
+      "housing_type": "shared_apartment",
+      "rent_scope": "whole_unit",
+      "rent_cents": 165000,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "utilities_cents": 14000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 165000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "uconn-storrs": {
+          "walking": null,
+          "transit": 38,
+          "driving": 17
+        }
+      },
+      "latitude": 41.7155,
+      "longitude": -72.2177
+    },
+    {
+      "id": "demo-18",
+      "external_id": "DEMO-18",
+      "title": "Share of a 4-bedroom house",
+      "address_or_area": "Storrs, CT",
+      "housing_type": "shared_apartment",
+      "rent_scope": "per_person",
+      "rent_cents": 72500,
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "utilities_cents": 6000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 72500,
+      "available_from": null,
+      "demo_commutes": {
+        "uconn-storrs": {
+          "walking": 25,
+          "transit": 14,
+          "driving": 7
+        }
+      },
+      "latitude": 41.8086,
+      "longitude": -72.2513
+    },
+    {
+      "id": "demo-19",
+      "external_id": "DEMO-19",
+      "title": "Downtown studio, utilities included",
+      "address_or_area": "Downtown Hartford, CT",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 129500,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": 0,
+      "mandatory_monthly_fees_cents": 5000,
+      "one_time_fees_cents": 129500,
+      "available_from": "2027-01-15",
+      "demo_commutes": {
+        "uconn-hartford": {
+          "walking": 7,
+          "transit": 6,
+          "driving": 4
+        }
+      },
+      "latitude": 41.7662,
+      "longitude": -72.6733
+    },
+    {
+      "id": "demo-20",
+      "external_id": "DEMO-20",
+      "title": "Room in a Victorian house",
+      "address_or_area": "West End, Hartford, CT",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 75000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 6500,
+      "mandatory_monthly_fees_cents": null,
+      "one_time_fees_cents": 75000,
+      "available_from": "2027-01-20",
+      "demo_commutes": {
+        "uconn-hartford": {
+          "walking": 42,
+          "transit": 18,
+          "driving": 9
+        }
+      },
+      "latitude": 41.7704,
+      "longitude": -72.7123
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "measured_at": "2026-12-26T03:37:20+00:00",
+  "machine": "Darwin arm64",
+  "python": "3.12.7",
+  "accuracy": {
+    "searches": 25,
+    "campus_checks": 2,
+    "campus_checks_correct": 2,
+    "baseline_correct": 25,
+    "workflow_correct": 25,
+    "identical": 25,
+    "homes": 58,
+    "explanations_valid": {
+      "baseline": 58,
+      "workflow": 58
+    }
+  },
+  "large": {
+    "searches": 36,
+    "homes": 500,
+    "shown": 4880,
+    "baseline_breaks": 0,
+    "workflow_breaks": 0,
+    "identical": 36,
+    "listing_requests": 1,
+    "routing_requests": 21
+  },
+  "speed": [
+    {
+      "condition": "Demo, 8 homes",
+      "runs": 200,
+      "baseline_ms": {
+        "median": 0.1,
+        "p95": 0.12
+      },
+      "workflow_ms": {
+        "median": 1.69,
+        "p95": 1.97
+      },
+      "added_ms": 1.59,
+      "budget_agent_ms": 0.22,
+      "first_progress_ms": 0.4
+    },
+    {
+      "condition": "500 homes, all saved",
+      "runs": 60,
+      "baseline_ms": {
+        "median": 14.89,
+        "p95": 39.06
+      },
+      "workflow_ms": {
+        "median": 17.3,
+        "p95": 49.28
+      },
+      "added_ms": 2.41,
+      "budget_agent_ms": 2.12,
+      "first_progress_ms": 0.43
+    },
+    {
+      "condition": "500 homes, nothing saved, simulated 200 ms listing and 500 ms routing",
+      "runs": 12,
+      "baseline_ms": {
+        "median": 776.93,
+        "p95": 780.98
+      },
+      "workflow_ms": {
+        "median": 787.29,
+        "p95": 833.68
+      },
+      "added_ms": 10.35,
+      "budget_agent_ms": 1.83,
+      "first_progress_ms": 1.37
+    }
+  ],
+  "failures": [
+    {
+      "failure": "Listing service answers with an error",
+      "baseline": "Clear error",
+      "workflow": "Clear error"
+    },
+    {
+      "failure": "Listing service unreachable",
+      "baseline": "Clear error",
+      "workflow": "Clear error"
+    },
+    {
+      "failure": "Unexpected error in the listing code",
+      "baseline": "Crash (RuntimeError)",
+      "workflow": "Clear error"
+    },
+    {
+      "failure": "Travel time service answers with an error",
+      "baseline": "Usable: 472 homes listed, 0 scored, problem reported",
+      "workflow": "Usable: 472 homes listed, 0 scored, problem reported"
+    },
+    {
+      "failure": "Travel time service sends nonsense",
+      "baseline": "Usable: 472 homes listed, 0 scored, problem reported",
+      "workflow": "Usable: 472 homes listed, 0 scored, problem reported"
+    },
+    {
+      "failure": "Unexpected error in the travel time code",
+      "baseline": "Crash (RuntimeError)",
+      "workflow": "Usable: 472 homes listed, 0 scored, problem reported"
+    },
+    {
+      "failure": "Travel times take 2 s, with the agent’s limit set to 0.5 s",
+      "baseline": "Full result, 20 scored, after 2.0 s",
+      "workflow": "Usable: 472 homes listed, 0 scored, problem reported, after 0.5 s"
+    },
+    {
+      "failure": "Cost calculation fails once",
+      "baseline": "Crash (RuntimeError)",
+      "workflow": "Full result, 20 scored"
+    },
+    {
+      "failure": "Cost calculation always fails",
+      "baseline": "Crash (RuntimeError)",
+      "workflow": "Clear error"
+    }
+  ]
+}

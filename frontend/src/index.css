@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-paper: #faf6ee;
+  --color-card: #fffdf9;
+  --color-line: #ddd5c6;
+  --color-field: #8b8573;
+  --color-ink: #1f2b33;
+  --color-muted: #56616a;
+  --color-forest: #1d5a4c;
+  --color-forest-dark: #14443a;
+  --color-mist: #e3eee9;
+  --color-demo: #fbe3b0;
+  --color-demo-ink: #5a3b00;
+  --color-danger: #a3291c;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+  h1:focus {
+    outline: none;
+  }
+}
+
+@utility field {
+  @apply min-h-11 w-full rounded-lg border border-field bg-white px-3 py-2 text-base text-ink;
+}
+@utility btn-primary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-5 py-2 font-semibold text-white hover:bg-forest-dark;
+}
+@utility btn-secondary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-forest bg-card px-4 py-2 font-semibold text-forest hover:bg-mist;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Leaflet places markers by their top left corner; these shift them to sit on the point. */
+.campus-pin,
+.price-pin {
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.campus-pin span,
+.price-pin span {
+  display: block;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  box-shadow: 0 1px 4px rgb(31 43 51 / 0.35);
+}
+.campus-pin span {
+  position: relative;
+  background: var(--color-ink);
+  color: white;
+  border-radius: 0.4rem;
+  transform: translate(-50%, calc(-100% - 1.6rem)); /* above the point, clear of nearby homes */
+}
+.campus-pin span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 1.6rem;
+  background: var(--color-ink);
+}
+.price-pin span {
+  background: white;
+  color: var(--color-ink);
+  border: 2px solid var(--color-forest);
+}
+.price-pin-area span {
+  border-style: dashed;
+}
+.price-pin-selected span {
+  background: var(--color-forest);
+  color: white;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: none;
+}
+.leaflet-marker-icon:focus-visible span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}

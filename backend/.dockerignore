@@ -1,0 +1,9 @@
+# Only what the image needs, so nothing private can slip in.
+*
+!app
+!requirements.txt
+!requirements-ai.txt
+!constraints.txt
+**/__pycache__
+**/*.db
+**/.env*
