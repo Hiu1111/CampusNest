@@ -129,6 +129,8 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | Known flaws in packages | None found by pip-audit and npm audit |
 | Server image, rehearsed without Docker | Clean install starts in production mode, `/docs` is off, search 61 in a minute is refused |
 | Benchmark | From Phase 4; the 27 scenarios were rerun as tests and still pass |
+| Clean copy from Git | Installs from the README steps on Python 3.13; backend and frontend tests and the build pass |
+| Private data in Git | None: no keys, `.env`, databases, contact details or real listings. Planted ones were blocked |
 | Real saved RentCast data | Saved homes checked at desktop and phone size. No requests used: RentCast 11, Transitous 68 |
 
 **Phase 4 and live limits:** one Transitous request was spent by accident, when a quick check ran with the live
