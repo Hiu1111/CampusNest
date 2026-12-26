@@ -64,6 +64,7 @@ check forced demo mode. Fees are unknown for all of these homes, so none is a co
 - [x] The server refuses to start with RentCast, Transitous, AI or any API key. Imports are blocked, API docs are hidden
 - [x] Visitor limit: 60 searches a minute allowed, the next 15 refused, even with faked addresses
 - [x] Render: Hobby plan, no card on file, $0.00 this month. RentCast and Transitous counts unchanged
+- [x] Website redeployed later that day so the comparison labels every whole-home amount. Checked live on desktop and phone
 
 ## Demo site checklist
 
