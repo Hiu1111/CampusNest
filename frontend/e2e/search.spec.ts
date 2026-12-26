@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openFilters, test } from "./fixtures";
 
 test("search, compare filters, edit and go back", async ({ page }) => {
   await page.goto("/");
@@ -57,6 +57,7 @@ test("filter, map and compare stay in step", async ({ page, isMobile }) => {
   await expect(page.getByRole("article").first()).toContainText("41/100");
 
   // Widening a filter on the results page searches again.
+  await openFilters(page, isMobile);
   await page.getByLabel("Budget per month").fill("3000");
   await expect(page.getByRole("article")).toHaveCount(6);
   await expect(page).toHaveURL(/budget=3000/);

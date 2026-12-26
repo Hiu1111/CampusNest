@@ -12,9 +12,11 @@ import type {
 } from "../types/api";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-const TIMEOUT_MS = 20_000;
+// Long enough for a free server to wake up, which takes about a minute.
+const TIMEOUT_MS = 75_000;
 // The agents may take 10 s for listings, 9 s for commutes and 20 s to rank with AI notes.
-const SEARCH_TIMEOUT_MS = 45_000;
+// The rest is for waking up.
+const SEARCH_TIMEOUT_MS = 100_000;
 const TOO_LONG = "The CampusNest server took too long to answer.";
 
 /** An error whose message is safe and useful to show to the user. */

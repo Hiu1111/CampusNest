@@ -19,9 +19,9 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
 
   if (mode !== "imported") {
     return (
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-bold sm:text-4xl">Importing is off</h1>
-        <p className="mt-3 text-lg">
+      <div className="page">
+        <h1 className="title">Importing is off</h1>
+        <p className="mt-3 max-w-2xl">
           {mode === "demo"
             ? "The server is showing demo data. Set LISTING_MODE=imported in the .env file and restart the backend to import listings."
             : mode === "rentcast"
@@ -54,9 +54,10 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Import listings</h1>
-      <p className="mt-3 text-lg text-muted">
+    <div className="page">
+      <div className="max-w-2xl">
+      <h1 className="title">Import listings</h1>
+      <p className="mt-3 text-muted">
         Add real listings from a source you’re allowed to use. Every listing needs a link to the
         original and the date it was checked.
       </p>
@@ -64,10 +65,10 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
       <form
         ref={formRef}
         onSubmit={submit}
-        className="mt-8 grid gap-6 rounded-2xl border border-line bg-card p-5 sm:p-8"
+        className="mt-8 grid gap-6 border-y border-line py-6"
       >
         <div>
-          <label htmlFor="source" className="mb-1.5 block font-semibold">
+          <label htmlFor="source" className="mb-1.5 block text-sm font-semibold">
             Source name
           </label>
           <input
@@ -80,12 +81,12 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
             title="Use at least one letter or number"
             aria-describedby="source-hint"
           />
-          <p id="source-hint" className="mt-1.5 text-sm text-muted">
+          <p id="source-hint" className="note mt-1.5">
             Shown on every listing. Use the same name each time to update earlier imports.
           </p>
         </div>
         <div>
-          <label htmlFor="file" className="mb-1.5 block font-semibold">
+          <label htmlFor="file" className="mb-1.5 block text-sm font-semibold">
             Listings file
           </label>
           <input
@@ -97,7 +98,7 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
             className="field"
             aria-describedby="file-hint"
           />
-          <p id="file-hint" className="mt-1.5 text-sm text-muted">
+          <p id="file-hint" className="note mt-1.5">
             CSV or JSON, up to 500 listings and 1 MB. The columns are listed in docs/providers.md.
           </p>
         </div>
@@ -116,8 +117,8 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
 
       <div role="status" className="mt-6">
         {state.status === "done" && (
-          <div className="rounded-2xl bg-mist p-5">
-            <h2 className="text-xl font-bold">
+          <div className="rounded-panel bg-mist p-5">
+            <h2 className="heading">
               {plural(state.result.stored, "listing", "listings")} saved from{" "}
               {state.result.source_name}
             </h2>
@@ -129,15 +130,15 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
                 {state.result.outdated_skipped} skipped because we already have a newer copy.
               </p>
             )}
-            <Link to="/" className="mt-3 inline-block font-semibold text-forest underline">
+            <Link to="/" className="link mt-1">
               Search homes
             </Link>
           </div>
         )}
       </div>
       {state.status === "failed" && (
-        <div role="alert" className="rounded-2xl border border-danger p-5">
-          <h2 className="text-xl font-bold text-danger">The file wasn’t imported</h2>
+        <div role="alert" className="rounded-panel border border-danger p-5">
+          <h2 className="heading text-danger">The file wasn’t imported</h2>
           <p>{state.message}</p>
           {state.rows.length > 0 && (
             <ul className="mt-3 list-disc pl-5">
@@ -151,6 +152,7 @@ export function ImportPage({ mode }: { mode: SourceKind | null }) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

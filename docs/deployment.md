@@ -18,15 +18,24 @@ tell whether that folder is really permanent, so check that yourself.
 
 ## Demo site on Render
 
+The demo can't run up a bill for listings, commutes or AI. With `DEMO_ONLY=true` the backend refuses to start if
+any of those services is chosen or a RentCast or Anthropic key is present.
+
+**Don't add a payment method to Render.** Without one, Render's documentation says free services pause at the monthly
+limits. With one, bandwidth past 5 GB and build time past 500 minutes are charged. Render may ask for a card at sign-up;
+its documentation doesn't say. If it does, stop and decide first.
+
 1. Publish the repository on GitHub, and let the CI checks pass.
 2. In Render, choose **New > Blueprint** and pick the repository. It reads [render.yaml](../render.yaml).
 3. It asks for two addresses. Use the ones Render will give the services, such as:
-   - `FRONTEND_ORIGIN`: `https://campusnest.onrender.com`, without a slash at the end
-   - `VITE_API_BASE_URL`: `https://campusnest-api.onrender.com`
+   - `FRONTEND_ORIGIN`: `https://campusnest-demo.onrender.com`, without a slash at the end
+   - `VITE_API_BASE_URL`: `https://campusnest-demo-api.onrender.com`
 4. If a name was taken, Render picks another address. Correct both values and deploy both services again.
-5. Follow [After deploying](#after-deploying).
+5. In the Blueprint's settings, set **Auto Sync** to **No**. Otherwise any change to `render.yaml` on GitHub deploys itself.
+6. Follow [After deploying](#after-deploying).
 
-Deploys start only when you press the button. To deploy after every tested change, set `autoDeployTrigger` to
+After that, deploys start only when you press the button. A visitor who wakes a sleeping site sees a note that
+starting can take about a minute. To deploy after every tested change, set `autoDeployTrigger` to
 `checksPass`.
 
 ## Going live
@@ -42,7 +51,7 @@ First finish the live section of the [launch checklist](launch-checklist.md). Th
          sizeGB: 1
    ```
 
-2. Set `LISTING_MODE=rentcast`, `ROUTING_PROVIDER=transitous`, and in Render's dashboard only, the secrets
+2. Remove `DEMO_ONLY`. Set `LISTING_MODE=rentcast`, `ROUTING_PROVIDER=transitous`, and in Render's dashboard only, the secrets
    `RENTCAST_API_KEY` and `ROUTING_CONTACT`.
 3. **Use one RentCast key in one place.** Your computer and the site each keep their own count, so together they could
    pass 50. Stop using live mode on your computer, or lower `RENTCAST_MONTHLY_LIMIT` so both add up to 50 or

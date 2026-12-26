@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import socket
 
 import pytest
 from fastapi.testclient import TestClient
@@ -176,3 +177,42 @@ def test_importing_is_off_in_production(monkeypatch, imported):
     url = "/api/import/listings?source_name=x&permission_confirmed=true"
     response = imported.post(url, content="[]", headers={"Content-Type": "application/json"})
     assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"listing_mode": "imported"},
+        {"listing_mode": "rentcast", "rentcast_api_key": "k" * 20},
+        {"rentcast_api_key": "k" * 20},
+        {"anthropic_api_key": "k" * 20},
+        {"llm_provider": "anthropic"},
+        {"routing_provider": "transitous", "routing_contact": "https://nest.example"},
+    ],
+)
+def test_a_demo_only_server_refuses_anything_that_could_cost_money(extra):
+    assert Settings(**SITE, demo_only=True).demo_only
+    with pytest.raises(ValueError, match="DEMO_ONLY"):
+        Settings(**SITE, demo_only=True, database_url="sqlite:////tmp/campusnest.db", **extra)
+
+
+def test_production_needs_a_site_address():
+    with pytest.raises(ValueError, match="FRONTEND_ORIGIN"):
+        Settings(_env_file=None, app_env="production", frontend_origin="")
+
+
+def test_the_demo_never_opens_an_outside_connection(monkeypatch):
+    opened = []
+    monkeypatch.setattr(socket.socket, "connect", lambda _, to: opened.append(to))
+    monkeypatch.setattr(socket.socket, "connect_ex", lambda _, to: opened.append(to))
+    monkeypatch.setattr(socket, "getaddrinfo", lambda host, *_, **__: opened.append(host))
+    client = TestClient(app)
+    campuses = client.get("/api/campuses", params={"q": "u"}).json()["candidates"]
+    assert campuses
+    for campus in campuses:
+        body = {"campus_id": campus["id"]}
+        assert client.post("/api/search", json=body).status_code == 200
+        assert client.post("/api/search/stream", json=body).status_code == 200
+    assert client.post("/api/preferences/describe", json={"text": "studio near NYU"}).is_success
+    assert client.post("/api/listings/lookup", json={"ids": ["demo-1"]}).is_success
+    assert opened == []

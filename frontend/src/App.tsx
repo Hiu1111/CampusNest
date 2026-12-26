@@ -24,14 +24,14 @@ export function App() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-20 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-40 focus:rounded-control focus:bg-card focus:px-4 focus:py-2"
       >
         Skip to main content
       </a>
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex max-w-6xl items-center px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 rounded font-display text-xl font-bold text-forest">
-            <img src="/favicon.svg" alt="" className="size-8" />
+        <div className="flex items-center px-4 py-2.5 sm:px-6">
+          <Link to="/" className="flex min-h-11 items-center gap-2.5 rounded-control text-[1.1875rem] font-bold tracking-tight">
+            <img src="/favicon.svg" alt="" width="26" height="26" className="size-[1.625rem]" />
             CampusNest
           </Link>
           <nav aria-label="Main" className="ml-auto flex items-center gap-5">
@@ -47,10 +47,10 @@ export function App() {
         </div>
       </header>
       <ModeNotice mode={mode} />
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6 sm:py-12">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {/* A new page gets a fresh start after an error. */}
         <ErrorBoundary key={pathname}>
-        <Suspense fallback={<p role="status">Loading…</p>}>
+        <Suspense fallback={<p role="status" className="page">Loading…</p>}>
         <Routes>
           <Route path="/" element={<SearchPage aiEnabled={health?.ai_enabled ?? null} />} />
           <Route path="/results" element={<ResultsPage />} />
@@ -61,7 +61,7 @@ export function App() {
         </Suspense>
         </ErrorBoundary>
       </main>
-      <footer className="border-t border-line px-4 py-5 text-center text-sm text-muted">
+      <footer className={`border-t border-line px-4 pt-5 text-sm text-muted sm:px-6 ${pathname === "/results" ? "pb-24" : "pb-5"}`}>
         Campus locations © OpenStreetMap contributors, available under the{" "}
         <a className="underline" href="https://www.openstreetmap.org/copyright">
           Open Database License
@@ -81,15 +81,15 @@ export function App() {
 }
 
 const NAV =
-  "inline-flex min-h-11 items-center rounded font-semibold text-forest underline aria-[current=page]:decoration-4";
+  "inline-flex min-h-11 items-center border-b-2 border-transparent font-semibold hover:border-ink aria-[current=page]:border-forest";
 
 function NotFound() {
   return (
-    <>
-      <h1 className="text-3xl font-bold">Page not found</h1>
+    <div className="page">
+      <h1 className="title">Page not found</h1>
       <Link to="/" className="btn-primary mt-6">
         Start a search
       </Link>
-    </>
+    </div>
   );
 }

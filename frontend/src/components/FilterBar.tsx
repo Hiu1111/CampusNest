@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { money } from "../lib/format";
+import { Chevron } from "./ui";
 import {
   BASES,
   BUDGET_MAX,
@@ -23,6 +25,7 @@ const SETTLE_MS = 400;
 /** Edits the live search. Changes apply once the user pauses, so typing doesn't spam the server. */
 export function FilterBar({ values, onChange }: Props) {
   const [draft, setDraft] = useState(values);
+  const [open, setOpen] = useState(false); // phones only; wide screens show every filter
   const applied = useRef(JSON.stringify(values));
   const incoming = JSON.stringify(values);
   const latest = useRef(onChange);
@@ -51,8 +54,30 @@ export function FilterBar({ values, onChange }: Props) {
   return (
     <section
       aria-label="Filters"
-      className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-line bg-card p-4 md:grid-cols-3 xl:grid-cols-6"
+      className={`top-0 z-20 border-b border-line bg-card lg:sticky ${open ? "" : "sticky"}`}
     >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="filters"
+        className="flex h-(--filters) w-full items-center gap-3 px-4 text-left sm:px-6 lg:hidden"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="min-w-0 flex-1 truncate text-[0.9375rem]">
+          <span className="font-semibold">
+            {`${Number(draft.budget) ? money(Number(draft.budget) * 100) : "No budget"}, ${draft.commute} min`}
+          </span>{" "}
+          <span className="text-muted">{labelOf(TRAVEL_MODES, draft.mode).toLowerCase()}</span>
+        </span>
+        <span className="inline-flex items-center font-semibold text-forest">
+          Filters
+          <Chevron open={open} />
+        </span>
+      </button>
+      <div
+        id="filters"
+        className={`${open ? "grid" : "hidden"} grid-cols-2 gap-x-4 gap-y-3 px-4 pt-1 pb-4 sm:grid-cols-3 sm:px-6 lg:grid lg:h-(--filters) lg:grid-cols-6 lg:items-center lg:py-0`}
+      >
       <Field id="f-budget" label="Budget per month">
         <div className="relative">
           <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
@@ -70,7 +95,7 @@ export function FilterBar({ values, onChange }: Props) {
           />
         </div>
         {!budgetOk && (
-          <p id="f-budget-error" className="mt-1 text-sm font-semibold text-danger">
+          <p id="f-budget-error" className="mt-1 text-sm font-semibold text-danger lg:absolute lg:rounded-control lg:bg-card lg:px-2 lg:py-1 lg:shadow-float">
             ${BUDGET_MIN} to ${BUDGET_MAX.toLocaleString("en-US")}
           </p>
         )}
@@ -79,7 +104,7 @@ export function FilterBar({ values, onChange }: Props) {
         <input
           id="f-commute"
           type="range"
-          className="h-11 w-full accent-forest"
+          className="block h-11 w-full accent-forest"
           min={COMMUTE_MIN}
           max={COMMUTE_MAX}
           step={COMMUTE_STEP}
@@ -92,6 +117,7 @@ export function FilterBar({ values, onChange }: Props) {
       <Choice id="f-type" label="Housing type" options={HOUSING_TYPES} value={draft.type} onChange={(type) => update({ type })} />
       <Choice id="f-basis" label="Budget covers" options={BASES} value={draft.basis} onChange={(basis) => update({ basis })} />
       <Choice id="f-priority" label="What matters more" options={PRIORITIES} value={draft.priority} onChange={(priority) => update({ priority })} />
+      </div>
     </section>
   );
 }
@@ -103,7 +129,7 @@ function Field(props: { id: string; label: string; value?: string; children: Rea
         <label htmlFor={props.id} className="font-semibold">
           {props.label}
         </label>
-        {props.value && <span className="tabular-nums text-forest">{props.value}</span>}
+        {props.value && <span className="font-semibold">{props.value}</span>}
       </div>
       {props.children}
     </div>
@@ -134,3 +160,6 @@ function Choice<T extends string>(props: {
     </Field>
   );
 }
+
+const labelOf = <T extends string>(options: { value: T; label: string }[], value: T) =>
+  options.find((o) => o.value === value)!.label;

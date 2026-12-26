@@ -13,7 +13,7 @@ if (health.listing_mode !== "demo") throw new Error("The backend isn't in demo m
 
 const browser = await chromium.launch({ channel: "chrome" });
 const shot = (page, name) => page.screenshot({ path: `${folder}${name}.png` });
-const wide = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
 await wide.goto(results);
 await wide.locator(".price-pin").first().waitFor();
@@ -35,6 +35,7 @@ await shot(wide, "saved");
 await wide.goto(site);
 await wide.getByText("Recent searches").waitFor();
 await wide.getByLabel("Describe what you want").waitFor();
+await wide.waitForTimeout(1500); // the window lights up
 await shot(wide, "search");
 
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -42,7 +43,14 @@ await phone.goto(results);
 await phone.getByRole("article").first().waitFor();
 await phone.getByRole("article").first().evaluate((e) => e.scrollIntoView());
 await shot(phone, "phone");
+await phone.getByRole("button", { name: "Map", exact: true }).click();
+await phone.locator(".price-pin").first().waitFor();
+await phone.waitForLoadState("networkidle");
+await phone.locator(".price-pin").first().click();
+await phone.waitForTimeout(500);
+await shot(phone, "phone-map");
 await phone.goto(site);
 await phone.getByText("Recent searches").waitFor();
+await phone.waitForTimeout(1500);
 await shot(phone, "phone-search");
 await browser.close();

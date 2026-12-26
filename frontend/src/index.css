@@ -1,35 +1,73 @@
 @import "tailwindcss";
 
+/* Design tokens. Pages use these names, never raw colors or sizes. */
 @theme {
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --color-paper: #faf6ee;
-  --color-card: #fffdf9;
-  --color-line: #ddd5c6;
-  --color-field: #8b8573;
-  --color-ink: #1f2b33;
-  --color-muted: #56616a;
-  --color-forest: #1d5a4c;
-  --color-forest-dark: #14443a;
-  --color-mist: #e3eee9;
-  --color-demo: #fbe3b0;
-  --color-demo-ink: #5a3b00;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  --color-paper: #f7f4ec; /* the page */
+  --color-card: #fffefb; /* things on the page */
+  --color-line: #ded9cc; /* dividers */
+  --color-field: #85836f; /* edges of controls, dark enough to see */
+  --color-ink: #23272a;
+  --color-muted: #5b5f5a;
+  --color-forest: #1f4f3b;
+  --color-forest-dark: #163a2b;
+  --color-mist: #e9ede2; /* selected and quiet backgrounds */
+  --color-lamp: #f0b43c; /* the lit window: only in the logo and drawings */
+  --color-demo: #f8e6b8; /* cautions */
+  --color-demo-ink: #573a02;
   --color-danger: #a3291c;
+
+  --radius-control: 0.3125rem;
+  --radius-panel: 0.5rem;
+
+  --shadow-float: 0 1px 2px rgb(35 39 42 / 0.08), 0 8px 24px rgb(35 39 42 / 0.14);
+
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-lamp: lamp 0.9s ease-out 0.5s both;
+  --animate-working: working 1.4s ease-in-out infinite;
+  @keyframes rise {
+    /* Movement only: fading text would be hard to read on the way in. */
+    from {
+      transform: translateY(6px);
+    }
+  }
+  @keyframes lamp {
+    from {
+      fill: var(--color-forest-dark);
+    }
+  }
+  @keyframes working {
+    50% {
+      opacity: 0.35;
+    }
+  }
 }
 
 @layer base {
+  :root {
+    --filters: 3.5rem; /* height of the filter bar that stays on top of the results */
+  }
+  @media (width >= 64rem) {
+    :root {
+      --filters: 5.75rem;
+    }
+  }
   body {
     @apply bg-paper font-sans text-ink antialiased;
   }
   h1,
   h2,
   h3 {
-    @apply font-display text-balance;
+    @apply text-balance;
   }
   button:not(:disabled),
   select,
   summary {
     cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   :focus-visible {
     outline: 3px solid var(--color-forest);
@@ -40,14 +78,38 @@
   }
 }
 
+/* Layout and type */
+@utility page {
+  @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12;
+}
+@utility title {
+  @apply text-[1.625rem] leading-tight font-bold tracking-tight sm:text-[2rem];
+}
+@utility heading {
+  @apply text-xl font-bold tracking-tight;
+}
+@utility figure {
+  @apply font-bold tracking-tight;
+}
+@utility note {
+  @apply text-sm text-muted;
+}
+@utility caution {
+  @apply rounded-control bg-demo px-3 py-2 text-demo-ink;
+}
+
+/* Controls */
 @utility field {
-  @apply min-h-11 w-full rounded-lg border border-field bg-white px-3 py-2 text-base text-ink;
+  @apply min-h-11 w-full rounded-control border border-field bg-card px-3 py-2 text-base text-ink hover:border-ink aria-invalid:border-danger;
 }
 @utility btn-primary {
-  @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-5 py-2 font-semibold text-white hover:bg-forest-dark;
+  @apply inline-flex min-h-11 items-center justify-center rounded-control bg-forest px-5 py-2 font-semibold text-white transition-colors hover:bg-forest-dark;
 }
 @utility btn-secondary {
-  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-forest bg-card px-4 py-2 font-semibold text-forest hover:bg-mist;
+  @apply inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-card px-4 py-2 font-semibold text-ink transition-colors hover:border-ink;
+}
+@utility link {
+  @apply inline-flex min-h-11 items-center rounded-control font-semibold text-forest underline decoration-1 underline-offset-4 hover:decoration-2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,6 +119,26 @@
   }
 }
 
+/* The map: quieter than the prices on it. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-mist);
+}
+.leaflet-tile-pane {
+  filter: saturate(0.4) sepia(0.12) brightness(1.03);
+}
+.leaflet-bar {
+  border: 1px solid var(--color-field) !important;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.leaflet-bar a {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  line-height: 2.25rem !important;
+  color: var(--color-ink);
+}
+
 /* Leaflet places markers by their top left corner; these shift them to sit on the point. */
 .campus-pin,
 .price-pin {
@@ -64,7 +146,6 @@
   height: auto !important;
   margin: 0 !important;
   white-space: nowrap;
-  font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -72,15 +153,14 @@
 .price-pin span {
   display: block;
   transform: translate(-50%, -50%);
-  border-radius: 999px;
-  padding: 0.3rem 0.65rem;
-  box-shadow: 0 1px 4px rgb(31 43 51 / 0.35);
+  border-radius: var(--radius-control);
+  padding: 0.3rem 0.55rem;
+  box-shadow: 0 1px 4px rgb(35 39 42 / 0.3);
 }
 .campus-pin span {
   position: relative;
   background: var(--color-ink);
   color: white;
-  border-radius: 0.4rem;
   transform: translate(-50%, calc(-100% - 1.6rem)); /* above the point, clear of nearby homes */
 }
 .campus-pin span::after {
@@ -93,14 +173,18 @@
   background: var(--color-ink);
 }
 .price-pin span {
-  background: white;
+  background: var(--color-card);
   color: var(--color-ink);
-  border: 2px solid var(--color-forest);
+  border: 1.5px solid var(--color-forest);
+  transition: background-color 0.15s;
+}
+.price-pin:hover span {
+  background: var(--color-mist);
 }
 .price-pin-area span {
   border-style: dashed;
 }
-.price-pin-selected span {
+.price-pin.price-pin-selected span {
   background: var(--color-forest);
   color: white;
 }

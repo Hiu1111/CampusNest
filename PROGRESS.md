@@ -11,6 +11,21 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | Live commute times, before Phase 4 | **Complete, 2026-12-25.** Tested live at all 7 campuses |
 | 4. Multi-agent orchestration | **Complete, 2026-12-25.** Optional AI built, never run live |
 | 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), not deployed, no pilot yet |
+| Redesign | **Complete, 2026-12-25.** Same features, new interface |
+
+## Redesign checklist
+
+- [x] Weaknesses found first: every home in its own rounded box, pill badges everywhere, stock icons, the map
+  squeezed beside the list, a long form before the first search, five agents' details shown to everyone, and phones
+  getting the desktop layout stacked
+- [x] One set of colors, type sizes and shapes in `index.css`; shared parts in `components/ui.tsx` and `Buildings.tsx`
+- [x] Homepage, results, cards, comparison, saved, import, loading, empty and error pages redesigned
+- [x] Phones: list and map take turns, filters fold into one line, comparison fits without sideways scrolling
+- [x] Search progress is one plain line and five parts; each agent's report opens on request
+- [x] All warnings kept: demo data, provisional scores, unknown fees, listing dates, missing transit
+- [x] Every page checked by eye at 390 and 1366 pixels wide; home and results also at 320, 768, 1024 and 1920
+- [x] Real saved listings checked without using a request
+- [x] Demo site locked to fictional data with `DEMO_ONLY`, and rehearsed with Render's settings
 
 ## Phase 5 checklist
 
@@ -123,7 +138,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 
 | Check | Result |
 |---|---|
-| Backend tests (pytest) | 334 passed, on Python 3.12 and 3.13 |
+| Backend tests (pytest) | 342 passed, on Python 3.12 and 3.13 |
 | Backend types (mypy) | Clean |
 | Frontend tests (Vitest) | 58 passed |
 | Frontend types and production build | Clean |
@@ -222,6 +237,16 @@ a physical phone, Safari, Firefox. Import was tested with made-up rows titled "T
 - **Browser tests use the production build.** That caught a font the content policy blocked.
 - **Commits use a GitHub no-reply address,** not the owner's email.
 - **Render** was chosen because one file describes both parts and a demo costs nothing.
+
+### Redesign
+
+- **A building with a lit window** is the logo and stands in for missing photos. Lit windows show what the rent covers.
+  Every drawing is labeled, so nobody takes it for the real building.
+- **Cost and commute are drawn against the student's own limits,** because "how much room is left" is the question.
+- **"Lowest" and "Shortest" appear in the comparison only when every value is known.**
+- **One font, no icon or component library added.** The new font replaced two others.
+- **Movement is short and stops** for people who ask their device for less motion.
+- **The page waits up to 75 seconds for the server and says why,** because a free demo server sleeps.
 
 ### RentCast
 

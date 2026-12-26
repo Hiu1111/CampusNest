@@ -23,32 +23,28 @@ export function RecentSearches() {
   const searches = useStore(recentSearches);
   if (searches.length === 0) return null;
   return (
-    <section aria-labelledby="recent" className="mt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2 id="recent" className="text-xl font-bold">
+    <section aria-labelledby="recent" className="mt-10">
+      <div className="flex flex-wrap items-center gap-x-4">
+        <h2 id="recent" className="heading">
           Recent searches
         </h2>
-        <button
-          type="button"
-          className="min-h-11 rounded font-semibold text-forest underline"
-          onClick={() => recentSearches.set([])}
-        >
+        <button type="button" className="link text-sm" onClick={() => recentSearches.set([])}>
           Clear all
         </button>
       </div>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+      <ul className="mt-1 grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
         {searches.map((s) => {
           const settings = describeSettings(s.search);
           return (
-            <li key={s.search} className="flex items-center gap-2 pr-2">
-              <Link to={`/results?${s.search}`} className="min-w-0 flex-1 rounded-2xl px-4 py-3 hover:bg-mist">
-                <span className="block font-semibold">{s.campus}</span>
-                <span className="block text-sm text-muted">{settings}</span>
+            <li key={s.search} className="flex items-center gap-1 border-b border-line">
+              <Link to={`/results?${s.search}`} className="group min-w-0 flex-1 rounded-control py-3">
+                <span className="block font-semibold leading-snug group-hover:underline">{s.campus}</span>
+                <span className="note block">{settings}</span>
               </Link>
               <button
                 type="button"
                 aria-label={`Remove search: ${s.campus}, ${settings}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted hover:bg-mist"
+                className="flex size-11 shrink-0 items-center justify-center rounded-control text-xl text-muted hover:bg-mist hover:text-ink"
                 onClick={() => forgetSearch(s.search)}
               >
                 <span aria-hidden="true">×</span>
@@ -57,7 +53,7 @@ export function RecentSearches() {
           );
         })}
       </ul>
-      <p className="mt-1.5 text-sm text-muted">Kept in this browser only.</p>
+      <p className="note mt-2">Kept in this browser only.</p>
     </section>
   );
 }

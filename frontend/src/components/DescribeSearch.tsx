@@ -42,31 +42,33 @@ export function DescribeSearch({ aiEnabled, onRead, onCampus }: Props) {
 
   const filled = read ? describe(read) : [];
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-mist p-5 sm:p-8">
+    <section className="mt-8 max-w-3xl">
       <label htmlFor="describe" className="block font-semibold">
         Describe what you want <span className="font-normal text-muted">(optional)</span>
       </label>
-      <p id="describe-hint" className="mt-1 text-sm text-muted">
-        We’ll fill in the form below for you to check.{" "}
+      <p id="describe-hint" className="note mt-0.5">
+        We’ll fill in the form above for you to check.{" "}
         {aiEnabled === null
           ? "Checking how it will be read…"
           : aiEnabled
           ? "Your words are sent to Anthropic’s AI to read them, so leave out personal details."
           : "It understands simple phrases and doesn’t use AI."}
       </p>
+      <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
       <textarea
         id="describe"
         aria-describedby="describe-hint"
-        className="field mt-3"
+        className="field resize-none sm:h-11 sm:min-h-11 sm:py-2.5 sm:leading-6"
         rows={2}
         maxLength={500}
         placeholder="Studio near NYU Tandon under $1,800, up to 30 minutes by subway"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <button type="button" className="btn-secondary mt-3" disabled={busy || aiEnabled === null} onClick={submit}>
+      <button type="button" className="btn-secondary shrink-0 self-start" disabled={busy || aiEnabled === null} onClick={submit}>
         {busy ? "Reading…" : "Fill in the form"}
       </button>
+      </div>
       <div role="status" className="mt-3 empty:hidden">
         {read && (
           <>
@@ -76,7 +78,7 @@ export function DescribeSearch({ aiEnabled, onRead, onCampus }: Props) {
                   <strong>Filled in:</strong> {filled.join(", ")}. Check it before you search.
                 </>
               ) : (
-                "We couldn’t tell any settings from that. Use the form below."
+                "We couldn’t tell any settings from that. Use the form above."
               )}
             </p>
             {read.unclear.length > 0 && (

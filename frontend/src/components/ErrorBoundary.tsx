@@ -18,9 +18,9 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
     if (!this.state.failed) return this.props.children;
     if (this.props.fallback) return this.props.fallback;
     return (
-      <div role="alert" className="max-w-2xl">
-        <h1 className="text-3xl font-bold">This page stopped working</h1>
-        <p className="mt-3 text-lg">Reload it to try again. Your saved homes are still here.</p>
+      <div role="alert" className="page">
+        <h1 className="title">This page stopped working</h1>
+        <p className="mt-3">Reload it to try again. Your saved homes are still here.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
             Reload

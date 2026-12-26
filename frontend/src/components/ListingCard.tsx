@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, useState, type ReactNode, type Ref } from "react";
 import {
   BASIS_COST,
   HIGHLIGHT_LABEL,
@@ -14,14 +14,16 @@ import {
   unverifiedCosts,
   utilitiesNote,
 } from "../lib/format";
-import type { Listing, SearchResult } from "../types/api";
+import type { Listing, SearchPreferences, SearchResult } from "../types/api";
 import { ListingImage } from "./ListingImage";
 import { ScoreBadge, ScoreDetails } from "./ScoreBadge";
+import { Chevron, LimitLine, SourceLabel } from "./ui";
 
 const NOT_STATED = <span className="italic text-muted">Not stated</span>;
 
 interface Props {
   result: SearchResult;
+  filters: SearchPreferences;
   selected: boolean;
   onShowOnMap: () => void;
   compared: boolean;
@@ -33,9 +35,10 @@ interface Props {
 }
 
 export function ListingCard(props: Props) {
-  const { result, selected } = props;
+  const { result, selected, filters } = props;
   const { listing, commute, budget } = result;
   const titleId = useId();
+  const [open, setOpen] = useState(false);
   const feesUnknown = listing.mandatory_monthly_fees_cents === null;
   const utilities = listing.utilities_cents;
   const withUtilities = budget.basis === "with_utilities";
@@ -51,97 +54,104 @@ export function ListingCard(props: Props) {
     <article
       ref={props.ref}
       aria-labelledby={titleId}
-      className={`scroll-mt-4 rounded-2xl border bg-card p-4 sm:p-5 ${selected ? "border-forest ring-2 ring-forest" : "border-line"}`}
+      className={`scroll-mt-(--filters) scroll-mb-24 border-b border-line px-4 py-5 transition-colors sm:px-6 ${selected ? "bg-mist" : ""}`}
     >
-      <div className="flex gap-4">
+      <div className="flex gap-4 sm:gap-5">
         <ListingImage listing={listing} />
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap gap-1.5 text-xs font-semibold">
-            <span className={`rounded px-2 py-0.5 ${demo ? "bg-demo text-demo-ink" : "bg-mist text-forest"}`}>
-              {demo ? "Demo — fictional data" : live ? "Real listing from RentCast" : `Imported from ${listing.source_name}`}
-            </span>
-            {result.highlights.map((h) => (
-              <span key={h} className="rounded bg-forest px-2 py-0.5 text-white">
-                {HIGHLIGHT_LABEL[h]}
-              </span>
-            ))}
-          </p>
-          <h3 id={titleId} className="mt-1 text-xl font-bold leading-snug">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="figure text-[1.625rem] leading-none">
+                {money(budget.known_recurring_cost_cents)}
+                <span className="text-base font-normal tracking-normal text-muted"> / month</span>
+              </p>
+              {result.highlights.length > 0 && (
+                <p className="mt-1.5 text-sm font-semibold text-forest">
+                  {result.highlights.map((h) => HIGHLIGHT_LABEL[h]).join(", ")}
+                </p>
+              )}
+            </div>
+            <ScoreBadge result={result} />
+          </div>
+          <h3 id={titleId} className="mt-2.5 text-[1.0625rem] leading-snug font-semibold">
             {listing.title}
           </h3>
-          <p className="text-sm text-muted">
+          <p className="note">
             {housingLabel(listing)} · {listing.address_or_area}
           </p>
-        </div>
-        <ScoreBadge result={result} />
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="font-display text-2xl font-bold tabular-nums">
-            {money(budget.known_recurring_cost_cents)}
-            <span className="font-sans text-base font-normal text-muted"> / month</span>
+          <p className="mt-1.5">
+            <SourceLabel kind={listing.source_kind} name={listing.source_name} />
           </p>
-          <p className="text-sm text-muted">
-            {listing.rent_period !== "month" &&
-              `Averaged from ${money(listing.rent_cents)} per ${PERIOD_LABEL[listing.rent_period]}. `}
-            {BASIS_COST[budget.basis]}
-            {`, for ${RENT_COVERS[listing.rent_scope]}`}
-          </p>
-          {missing && <p className="text-sm font-semibold">Excludes unknown {missing}</p>}
-          {budget.basis === "rent_only" && !!listing.mandatory_monthly_fees_cents && (
-            <p className="text-sm font-semibold">
-              Plus {money(listing.mandatory_monthly_fees_cents)} / month in required fees
-            </p>
-          )}
-          {!withUtilities && <p className="text-sm text-muted">{utilitiesNote(utilities)}{utilities ? " extra" : ""}</p>}
-        </div>
-        <div>
-          {commute.estimated_minutes === null ? (
-            <p className="font-display text-2xl font-bold">Commute unknown</p>
-          ) : (
-            <p className="font-display text-2xl font-bold tabular-nums">
-              {commute.estimated_minutes}
-              <span className="font-sans text-base font-normal text-muted">
-                {" "}
-                min {tripLabel(commute)}
-              </span>
-            </p>
-          )}
-          <p className="text-sm text-muted">{commuteNote(commute)}</p>
         </div>
       </div>
 
-      <p className="mt-4 rounded-lg bg-mist px-3 py-2">{result.explanation}</p>
+      <div className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        <div>
+          <p className="text-[0.9375rem] font-semibold">
+            {BASIS_COST[budget.basis]}, for {RENT_COVERS[listing.rent_scope]}
+          </p>
+          <LimitLine used={budget.known_recurring_cost_cents} of={filters.max_monthly_budget_cents} limit={money(filters.max_monthly_budget_cents)} />
+          <div className="note leading-snug">
+            {listing.rent_period !== "month" && (
+              <p>
+                Averaged from {money(listing.rent_cents)} per {PERIOD_LABEL[listing.rent_period]}.
+              </p>
+            )}
+            {missing && <p className="font-semibold text-ink">Excludes unknown {missing}</p>}
+            {budget.basis === "rent_only" && !!listing.mandatory_monthly_fees_cents && (
+              <p className="font-semibold text-ink">
+                Plus {money(listing.mandatory_monthly_fees_cents)} / month in required fees
+              </p>
+            )}
+            {!withUtilities && (
+              <p>
+                {utilitiesNote(utilities)}
+                {utilities ? " extra" : ""}
+              </p>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="text-[0.9375rem] font-semibold">
+            {commute.estimated_minutes === null
+              ? "Commute unknown"
+              : `${commute.estimated_minutes} min ${tripLabel(commute)}`}
+          </p>
+          <LimitLine used={commute.estimated_minutes} of={filters.max_commute_minutes} limit={`${filters.max_commute_minutes} min`} />
+          <p className="note leading-snug">{commuteNote(commute)}</p>
+        </div>
+      </div>
+
+      <p className="mt-3 max-w-[42rem]">{result.explanation}</p>
       {result.ai_note && (
-        <p className="mt-2 text-sm">
+        <p className="mt-1.5 max-w-[42rem] text-sm">
           <strong>AI note:</strong> {result.ai_note}
         </p>
       )}
 
       {result.match_status === "provisional" && (
-        <p className="mt-2 text-sm">
+        <p className="mt-1.5 max-w-[42rem] text-sm">
           <strong>Provisional score.</strong> It uses the known cost and the estimated commute only.{" "}
           {unverified && `${unverified} are unverified and could raise the cost.`}
         </p>
       )}
 
       {listing.rent_scope === "unknown" && (
-        <p className="mt-4 rounded-lg bg-demo px-3 py-2 text-demo-ink">
+        <p className="caution mt-3">
           <strong>Check this rent before counting on it.</strong> The rent or size is far below similar
           homes nearby, so it may be for one room or a mistake. Ask what it covers.
         </p>
       )}
 
       {!demo && (
-        <div className="mt-4">
+        <div className="mt-3">
           {result.warnings.includes("stale_source") && (
-            <p className="mb-2 rounded-lg bg-demo px-3 py-2 text-demo-ink">
+            <p className="caution mb-2">
               <strong>This may be out of date.</strong> It was last {live ? "seen active" : "checked"} on{" "}
               {checked}.
             </p>
           )}
-          <p className="text-sm">
+          <p className="note">
             {live
               ? `RentCast last saw this listing active on ${checked}.${listing.listed_on ? ` First listed ${calendarDate(listing.listed_on)}.` : ""}`
               : listing.listing_status === "listed"
@@ -153,7 +163,7 @@ export function ListingCard(props: Props) {
               href={listing.source_url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-11 items-center rounded font-semibold text-forest underline wrap-anywhere"
+              className="link wrap-anywhere"
             >
               View original on {new URL(listing.source_url).hostname}
               <span className="sr-only"> for {listing.title} (opens in a new tab)</span>
@@ -163,55 +173,50 @@ export function ListingCard(props: Props) {
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+      <div className="mt-2 -mb-2 flex flex-wrap items-center gap-x-5 text-[0.9375rem]">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${titleId}-details`}
+          className={ACTION}
+          onClick={() => setOpen(!open)}
+        >
+          Costs and details
+          <span className="sr-only"> for {listing.title}</span>
+          <Chevron open={open} />
+        </button>
         {listing.latitude !== null && (
-          <button
-            type="button"
-            aria-pressed={selected}
-            className="min-h-11 rounded font-semibold text-forest underline"
-            onClick={props.onShowOnMap}
-          >
+          <button type="button" aria-pressed={selected} className={ACTION} onClick={props.onShowOnMap}>
             Show on map <span className="sr-only">{listing.title}</span>
           </button>
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold has-disabled:cursor-not-allowed has-disabled:text-muted">
           <input
             type="checkbox"
-            className="size-5 accent-forest"
+            className="size-[1.125rem] accent-forest"
             checked={props.compared}
             disabled={props.compareFull && !props.compared}
             onChange={(e) => props.onCompare(e.target.checked)}
           />
           Compare <span className="sr-only">{listing.title}</span>
         </label>
-        <button
-          type="button"
-          aria-pressed={props.saved}
-          className="inline-flex min-h-11 items-center gap-2 rounded font-semibold text-forest"
-          onClick={props.onSave}
-        >
+        <button type="button" aria-pressed={props.saved} className={ACTION} onClick={props.onSave}>
           <svg
             aria-hidden="true"
-            viewBox="0 0 24 24"
-            className={`size-5 stroke-forest ${props.saved ? "fill-forest" : "fill-none"}`}
-            strokeWidth="2"
+            viewBox="0 0 16 16"
+            className={`mr-1.5 size-4 stroke-current ${props.saved ? "fill-current" : "fill-none"}`}
+            strokeWidth="1.6"
             strokeLinejoin="round"
           >
-            <path d="M12 20.5 4.2 12.9a5 5 0 0 1 7-7.1l.8.8.8-.8a5 5 0 0 1 7 7.1z" />
+            <path d="M3.5 1.8h9v12.4L8 10.8l-4.5 3.4z" />
           </svg>
           {/* The spoken name stays the same: the pressed state says whether it is saved. */}
-          <span aria-hidden="true" className="underline">
-            {props.saved ? "Saved" : "Save"}
-          </span>
+          <span aria-hidden="true">{props.saved ? "Saved" : "Save"}</span>
           <span className="sr-only">Save {listing.title}</span>
         </button>
       </div>
 
-      <details>
-        <summary className="flex min-h-11 w-fit items-center rounded font-semibold text-forest underline">
-          Costs and details
-          <span className="sr-only"> for {listing.title}</span>
-        </summary>
+      <div id={`${titleId}-details`} hidden={!open} className="mt-3 border-t border-line pt-1 pb-1">
         <div className="grid gap-x-8 sm:grid-cols-2">
           <dl>
             <Row label="Rent">
@@ -253,12 +258,12 @@ export function ListingCard(props: Props) {
           </dl>
         </div>
         <ScoreDetails result={result} />
-        <p className="mt-3 text-sm text-muted">
+        <p className="note mt-3">
           {demo
             ? "There’s no original listing to open because this home is fictional."
             : "Costs are what the source stated. We haven’t verified them."}
         </p>
-      </details>
+      </div>
     </article>
   );
 }
@@ -267,7 +272,7 @@ export function ListingCard(props: Props) {
 function Contact({ listing: l }: { listing: Listing }) {
   const reachable = l.listed_by || l.contact_phone || l.contact_url || l.mls_number;
   return (
-    <div className="mt-1 text-sm">
+    <div className="text-sm">
       <p>
         {l.source_name} doesn’t give a link to the original listing.
         {!reachable && " It didn’t name who listed it either."}
@@ -297,11 +302,12 @@ function Contact({ listing: l }: { listing: Listing }) {
   );
 }
 
-const CONTACT_LINK = "inline-flex min-h-11 items-center rounded font-semibold text-forest underline";
+const CONTACT_LINK = "link";
+const ACTION = "inline-flex min-h-11 items-center rounded-control font-semibold hover:underline underline-offset-4";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-line py-2 text-sm">
+    <div className="flex justify-between gap-4 border-b border-line py-2.5 text-sm">
       <dt className="text-muted">{label}</dt>
       <dd className="text-right font-medium">{children}</dd>
     </div>

@@ -48,13 +48,13 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
   if (selected) {
     return (
       <div role="group" aria-label="Campus">
-        <p className="mb-1.5 font-semibold">Campus</p>
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-forest bg-mist px-4 py-3">
+        <p className="mb-1.5 text-sm font-semibold">Campus</p>
+        <div className="flex items-center justify-between gap-3 rounded-control border border-forest bg-mist py-1 pl-3 pr-1.5">
           <CampusText campus={selected} />
           <button
             ref={changeRef}
             type="button"
-            className="min-h-11 shrink-0 rounded px-2 font-semibold text-forest underline"
+            className="link shrink-0 px-2"
             onClick={() => {
               setQuery("");
               onSelect(null);
@@ -84,7 +84,7 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <label htmlFor={`${id}-input`} className="mb-1.5 block font-semibold">
+      <label htmlFor={`${id}-input`} className="mb-1.5 block text-sm font-semibold">
         Campus
       </label>
       <input
@@ -116,7 +116,7 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
         role="listbox"
         aria-label="Matching campuses"
         hidden={!showList}
-        className="absolute inset-x-0 z-10 mt-1 max-h-80 overflow-auto rounded-lg border border-line bg-white p-1 shadow-lg"
+        className="absolute inset-x-0 z-10 top-[4.75rem] max-h-80 overflow-auto rounded-panel border border-field bg-card shadow-float"
       >
         {candidates.map((campus, i) => (
           <li
@@ -124,7 +124,7 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
             id={`${id}-${i}`}
             role="option"
             aria-selected={i === active}
-            className={`cursor-pointer rounded-md px-3 py-2.5 ${i === active ? "bg-mist" : ""}`}
+            className={`cursor-pointer border-b border-line px-3 py-2.5 last:border-0 ${i === active ? "bg-mist" : ""}`}
             onMouseEnter={() => setActive(i)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose(campus)}
@@ -148,8 +148,8 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
 function CampusText({ campus }: { campus: Campus }) {
   return (
     <span className="block">
-      <span className="block font-semibold">{campus.campus_name}</span>
-      <span className="block text-sm text-muted">
+      <span className="block font-semibold leading-snug">{campus.campus_name}</span>
+      <span className="block text-sm leading-snug text-muted">
         {campus.university_name} · {campus.city}, {campus.state}
       </span>
     </span>

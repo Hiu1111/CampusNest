@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, openFilters, test } from "./fixtures";
 
 const RESULTS = "/results?campus=nyu-tandon&budget=1800&commute=30&mode=transit&type=any";
 
@@ -42,9 +42,10 @@ test("save a home, reload, reopen its search and remove it", async ({ page }) =>
   expect(problems).toEqual([]);
 });
 
-test("recent searches survive a reload and can be cleared", async ({ page }) => {
+test("recent searches survive a reload and can be cleared", async ({ page, isMobile }) => {
   await page.goto(RESULTS);
   await expect(page.getByRole("article").first()).toBeVisible();
+  await openFilters(page, isMobile);
   await page.getByLabel("Budget per month").fill("3000");
   await expect(page.getByRole("article")).toHaveCount(6);
   await page.goto("/");
@@ -83,6 +84,7 @@ test("the server being down or busy is explained, and retrying works", async ({ 
 test("no known accessibility problems", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.getByLabel("Describe what you want")).toBeVisible();
+  await page.getByRole("button", { name: "Move-in date, bedrooms and more" }).click();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Search homes" }).click();
   await page.getByRole("combobox", { name: "Campus" }).fill("NYU");
@@ -93,7 +95,9 @@ test("no known accessibility problems", async ({ page, isMobile }) => {
   await expect(page.getByRole("article").first()).toBeVisible();
   await page.getByText("Costs and details").first().click();
   await page.getByText("How this search ran").click();
+  await openFilters(page, isMobile);
   await expectAccessible(page);
+  await openFilters(page, isMobile); // closes them
   if (isMobile) await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page.locator(".price-pin").first()).toBeVisible();
   await expectAccessible(page);

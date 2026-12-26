@@ -19,12 +19,14 @@ Ticked items were done and checked by 2026-12-26. The rest need the owner.
 - [x] Create the public GitHub repository and push
 - [x] Confirm every CI check passes, including the Docker image build
 - [x] Secret scanning and push protection are on
-- [ ] Turn on private vulnerability reporting, in the repository's security settings
+- [x] Private vulnerability reporting is on
 
 ## Before a demo site
 
-- [ ] Agree to Render's terms, or choose another host
+- [x] Demo rehearsed with its exact settings: no outside connections, and it refuses API keys
+- [ ] Create a Render account and agree to its terms, or choose another host. Don't add a payment method
 - [ ] Deploy using the [guide](deployment.md), then do its "After deploying" checks
+- [ ] Turn Auto Sync off in the Blueprint's settings
 - [ ] Check the visitor address setting
 
 ## Before showing real listings to anyone else

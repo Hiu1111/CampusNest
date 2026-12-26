@@ -2,8 +2,8 @@
 
 ## Report a problem
 
-Please don't open a public issue. Use **Security > Report a vulnerability** on this repository's GitHub page. The
-owner has to turn that on when the repository is published.
+Please don't open a public issue. Use **Security > Report a vulnerability** on this repository's GitHub page.
+Only the owner sees it.
 
 ## Review, 2026-12-25
 
@@ -12,7 +12,7 @@ A review of the code by its author, not an outside audit or a penetration test.
 | Risk | Protection |
 |---|---|
 | Keys leaking | Read by the backend only and hidden in errors and logs. Git ignores `.env` and databases. A check blocks commits that contain keys, contact details or the exact values in `.env` |
-| Surprise bills | Requests are counted before they are sent: 40 a month for RentCast, 100 a day for commutes, 50 a day for AI. Production refuses to start without a full, writable database path |
+| Surprise bills | The demo site refuses to start if an outside service or key is set. For live use, requests are counted before they are sent: 40 a month for RentCast, 100 a day for commutes, 50 a day for AI. Production refuses to start without a full, writable database path |
 | Flooding | 60 searches a minute per address, 16 KB per request, 100 connections at once. Faked addresses are ignored |
 | Harmful text in listings | React shows text as text, never as HTML. The page's content policy blocks scripts from anywhere else. The AI never gets listing text |
 | Harmful links | Only `http` and `https`. The server never opens a listing's link, so it can't be sent to private addresses |

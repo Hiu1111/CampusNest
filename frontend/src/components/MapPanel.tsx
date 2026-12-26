@@ -95,7 +95,8 @@ export function MapPanel({ campus, results, selectedId, onSelect }: Props) {
       if (target.getSize().x === 0) return;
       target.off("resize", frame);
       target.fitBounds(L.latLngBounds([[latitude, longitude], ...points]), {
-        padding: [44, 44],
+        paddingTopLeft: [60, 70],
+        paddingBottomRight: [60, 100], // the bottom may be off screen or under a button
         maxZoom: 15,
         animate: false,
       });
@@ -143,7 +144,7 @@ export function MapPanel({ campus, results, selectedId, onSelect }: Props) {
         if (area)
           L.circle(position(shown), {
             radius: AREA_RADIUS_METERS,
-            color: "#1d5a4c",
+            color: "#1f4f3b",
             weight: 1.5,
             dashArray: "5 5",
             fillOpacity: 0.1,
@@ -160,7 +161,7 @@ export function MapPanel({ campus, results, selectedId, onSelect }: Props) {
     const reveal = () => {
       if (target.getSize().x === 0) return;
       target.off("resize", reveal);
-      target.panInside(position(chosen), { padding: [60, 60] });
+      target.panInside(position(chosen), { paddingTopLeft: [60, 60], paddingBottomRight: [60, 200] });
     };
     target.on("resize", reveal);
     reveal();
@@ -171,9 +172,9 @@ export function MapPanel({ campus, results, selectedId, onSelect }: Props) {
   const missing = results.length - placed.length;
 
   return (
-    <section aria-label="Map" className="overflow-hidden rounded-2xl border border-line bg-card">
-      <div ref={container} className="isolate h-[45dvh] min-h-64 w-full bg-mist lg:h-[calc(100vh-11rem)] lg:max-h-[44rem]" />
-      <div className="px-4 py-2.5 text-sm text-muted">
+    <section aria-label="Map" className="flex h-full flex-col-reverse bg-card lg:flex-col">
+      <div ref={container} className="isolate min-h-0 w-full flex-1 bg-mist" />
+      <div className="note border-line px-4 py-2 leading-snug max-lg:border-b lg:border-t">
         {tilesFailed && (
           <p role="status" className="font-semibold text-ink">
             The map background didn’t load. The markers still show where homes are.

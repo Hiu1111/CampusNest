@@ -48,12 +48,27 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
     # "production" turns off /docs and refuses settings that are unsafe on a public server.
     app_env: Literal["development", "production"] = "development"
+    # For a public demo: the server won't start if anything that could cost money or contact an
+    # outside service is switched on, or if a key for one is present.
+    demo_only: bool = False
     # Searches from one address in a minute. A campus network can share one address, so this
     # is generous. Spending on outside services has its own, much stricter limits.
     rate_limit_per_minute: int = Field(default=60, ge=1, le=10_000)
     # How many proxies the host puts in front of the app. 0 = ignore X-Forwarded-For, which
     # anyone can fake. Too low counts all visitors as one; too high lets them dodge the limit.
     trusted_proxies: int = Field(default=0, ge=0, le=5)
+
+    @model_validator(mode="after")
+    def _demo_stays_free(self) -> "Settings":
+        if not self.demo_only:
+            return self
+        if self.listing_mode != "demo" or self.keeps_counts:
+            raise ValueError(
+                "DEMO_ONLY=true needs LISTING_MODE=demo, ROUTING_PROVIDER=none and LLM_PROVIDER=none"
+            )
+        if self.rentcast_api_key.get_secret_value() or self.anthropic_api_key.get_secret_value():
+            raise ValueError("DEMO_ONLY=true refuses to start while an API key is set. Remove it")
+        return self
 
     @model_validator(mode="after")
     def _origins_are_exact(self) -> "Settings":
@@ -69,7 +84,9 @@ class Settings(BaseSettings):
     def _safe_in_production(self) -> "Settings":
         if self.app_env != "production":
             return self
-        if not all(o.startswith("https://") for o in self.allowed_origins):
+        if not self.allowed_origins or not all(
+            o.startswith("https://") for o in self.allowed_origins
+        ):
             raise ValueError("APP_ENV=production needs FRONTEND_ORIGIN to start with https://")
         if not self.keeps_counts:
             return self

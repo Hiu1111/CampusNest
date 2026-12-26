@@ -735,10 +735,13 @@ describe("agent activity", () => {
     open(RESULTS);
 
     const progress = within(await screen.findByRole("region", { name: "Search progress" }));
+    expect(progress.getByText("Starting your search")).toBeVisible();
+    await userEvent.click(progress.getByRole("button", { name: "Show each step" }));
     expect(progress.getAllByText("Waiting")).toHaveLength(5);
     act(() => send({ type: "agent", run: run("campus", "completed", "Found Tandon") }));
     act(() => send({ type: "agent", run: run("housing", "running", "Collecting listings") }));
-    expect(await progress.findByText("Collecting listings")).toBeVisible();
+    // Once in the line that sums up the search, once in its step.
+    expect(await progress.findAllByText("Collecting listings")).toHaveLength(2);
     expect(progress.getByText("Found Tandon")).toBeVisible();
     expect(progress.getByText("Done, 1.2 s")).toBeVisible();
     expect(progress.getAllByText("Waiting")).toHaveLength(3);

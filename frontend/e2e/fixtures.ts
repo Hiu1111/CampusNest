@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
 // OpenStreetMap's tile servers are for people, not test runs, so tests never call them.
 export const test = base.extend({
@@ -7,4 +7,8 @@ export const test = base.extend({
     await use(context);
   },
 });
+/** On phones the filters fold into one line. */
+export async function openFilters(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole("button", { name: /Filters$/ }).click();
+}
 export { expect } from "@playwright/test";

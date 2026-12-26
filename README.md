@@ -5,9 +5,10 @@
 Helps college students compare housing near a specific campus by monthly cost and commute, and shows
 what each listing leaves out.
 
-![Results near NYU Tandon in demo mode: filters, ranked homes and a map](docs/screenshots/results.png)
+![Results near NYU Tandon in demo mode: filters on top, ranked homes on the left and a map on the right](docs/screenshots/results.png)
 
-*All screenshots show demo mode. Every home, price and commute time in them is fictional.*
+*All screenshots show demo mode. Every home, price and commute time in them is fictional. The buildings are
+drawings: CampusNest never shows a made-up photo.*
 
 - **Search 7 campuses** of NYU, Northeastern and UConn by budget, commute, travel mode and housing type.
 - **See the real cost:** rent, required fees and utilities added up, with unknown costs named instead of guessed.
@@ -28,7 +29,7 @@ One mode runs at a time, and one source never fills in for another. Real commute
 
 ## Install
 
-You need Python 3.12 or newer and Node 22.12 or newer. Demo mode needs no keys.
+You need Python 3.12 or newer and Node 22.22.2 or newer. Demo mode needs no keys.
 
 ```bash
 git clone https://github.com/Hiu1111/CampusNest.git
@@ -133,10 +134,17 @@ student sees progress and most failures still give a usable answer or a clear me
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Search form with a recent search](docs/screenshots/search.png) | ![Two saved homes](docs/screenshots/saved.png) |
-| ![Three homes compared side by side](docs/screenshots/compare.png) | <img src="docs/screenshots/phone.png" alt="Results on a phone" width="300"> |
+![The homepage: a search form under a drawn row of buildings](docs/screenshots/search.png)
+
+![Three homes compared side by side](docs/screenshots/compare.png)
+
+![Two saved homes](docs/screenshots/saved.png)
+
+On a phone, the list and the map take turns, and the filters fold into one line.
+
+| Search | List | Map |
+|---|---|---|
+| ![Search on a phone](docs/screenshots/phone-search.png) | ![Results on a phone](docs/screenshots/phone.png) | ![Map on a phone with one home selected](docs/screenshots/phone-map.png) |
 
 ## Test
 
@@ -241,6 +249,7 @@ Defaults work without a config file. To change them, copy `.env.example` to `.en
 | `LLM_DAILY_LIMIT` | `50` | AI requests in any 24 hours; 0 to 500 |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | Exact addresses allowed to call the API, comma-separated |
 | `APP_ENV` | `development` | `production` turns off `/docs` and importing, and refuses unsafe settings |
+| `DEMO_ONLY` | `false` | `true` refuses to start if any outside service or API key is set. The Render demo uses it |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Searches from one address in a minute; lookups get 5 times as many |
 | `TRUSTED_PROXIES` | `0` | Proxies in front of the backend. See [deployment](docs/deployment.md#visitor-addresses) |
 | `VITE_API_BASE_URL` | `http://localhost:8000` | Where the frontend finds the API |

@@ -5,7 +5,7 @@ export function ScoreBadge({ result }: { result: SearchResult }) {
   if (result.score === null) return null;
   return (
     <p className="shrink-0 text-right leading-tight">
-      <span className="font-display text-2xl font-bold tabular-nums text-forest">
+      <span className="figure text-2xl text-forest">
         {Math.round(result.score)}
       </span>
       <span className="text-sm text-muted">
@@ -26,7 +26,7 @@ export function ScoreDetails({ result }: { result: SearchResult }) {
     { label: "Commute", value: b.commute, weight: b.commute_weight, what: "of your time limit left over" },
   ];
   return (
-    <section className="mt-4">
+    <section className="mt-5">
       <h4 className="font-semibold">
         How the {result.match_status === "provisional" ? "provisional" : "match"} score adds up
       </h4>
@@ -37,12 +37,12 @@ export function ScoreDetails({ result }: { result: SearchResult }) {
               <span>
                 {p.label}: {Math.round(p.value * 100)}% {p.what}, weighted {p.weight * 100}%
               </span>
-              <span className="font-semibold tabular-nums">
+              <span className="font-semibold">
                 {(p.value * p.weight * 100).toFixed(1)}
               </span>
             </div>
-            <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-line">
-              <div className="h-full rounded-full bg-forest" style={{ width: `${p.value * 100}%` }} />
+            <div aria-hidden="true" className="mt-1 h-1 bg-line">
+              <div className="h-full bg-forest" style={{ width: `${p.value * 100}%` }} />
             </div>
           </li>
         ))}
