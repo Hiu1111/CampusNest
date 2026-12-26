@@ -1,5 +1,7 @@
 # CampusNest
 
+[![CI](https://github.com/Hiu1111/CampusNest/actions/workflows/ci.yml/badge.svg)](https://github.com/Hiu1111/CampusNest/actions/workflows/ci.yml)
+
 Helps college students compare housing near a specific campus by monthly cost and commute, and shows
 what each listing leaves out.
 
@@ -27,6 +29,14 @@ One mode runs at a time, and one source never fills in for another. Real commute
 ## Install
 
 You need Python 3.12 or newer and Node 22.12 or newer. Demo mode needs no keys.
+
+```bash
+git clone https://github.com/Hiu1111/CampusNest.git
+```
+
+```bash
+cd CampusNest
+```
 
 ```bash
 python3 -m venv backend/.venv
