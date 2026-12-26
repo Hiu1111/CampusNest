@@ -9,6 +9,7 @@ import { ResultsPage } from "./pages/ResultsPage";
 import { SearchPage } from "./pages/SearchPage";
 
 const ImportPage = lazy(() => import("./pages/ImportPage").then((m) => ({ default: m.ImportPage })));
+const CreditsPage = lazy(() => import("./pages/CreditsPage").then((m) => ({ default: m.CreditsPage })));
 const SavedPage = lazy(() => import("./pages/SavedPage").then((m) => ({ default: m.SavedPage })));
 
 // Set by the site's owner. Only a web or email address, so it can't run code.
@@ -28,13 +29,17 @@ export function App() {
       >
         Skip to main content
       </a>
+      <ModeNotice mode={mode} />
       <header className="border-b border-line bg-card">
-        <div className="flex items-center px-4 py-2.5 sm:px-6">
-          <Link to="/" className="flex min-h-11 items-center gap-2.5 rounded-control text-[1.1875rem] font-bold tracking-tight">
-            <img src="/favicon.svg" alt="" width="26" height="26" className="size-[1.625rem]" />
+        <div className={`flex items-center px-4 py-2 sm:px-6 sm:py-3.5 ${pathname === "/results" ? "" : "mx-auto max-w-7xl"}`}>
+          <Link to="/" className="flex min-h-11 items-center gap-2.5 rounded-control font-display text-2xl max-[22rem]:text-xl sm:text-[1.625rem] leading-none font-medium tracking-[-0.025em]">
+            <img src="/favicon.svg" alt="" width="30" height="30" className="size-[1.875rem] max-[23rem]:hidden" />
             CampusNest
           </Link>
-          <nav aria-label="Main" className="ml-auto flex items-center gap-5">
+          <nav aria-label="Main" className="ml-auto flex items-center gap-4 whitespace-nowrap max-[22rem]:gap-3 max-[22rem]:text-sm sm:gap-8">
+            <Link to="/#campuses" className={NAV}>
+              Campuses
+            </Link>
             {mode === "imported" && (
               <NavLink to="/import" className={NAV}>
                 Import<span className="sr-only sm:not-sr-only sm:whitespace-pre"> listings</span>
@@ -46,35 +51,36 @@ export function App() {
           </nav>
         </div>
       </header>
-      <ModeNotice mode={mode} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {/* A new page gets a fresh start after an error. */}
         <ErrorBoundary key={pathname}>
         <Suspense fallback={<p role="status" className="page">Loading…</p>}>
         <Routes>
-          <Route path="/" element={<SearchPage aiEnabled={health?.ai_enabled ?? null} />} />
+          <Route path="/" element={<SearchPage mode={mode} aiEnabled={health?.ai_enabled ?? null} />} />
           <Route path="/results" element={<ResultsPage />} />
           <Route path="/import" element={<ImportPage mode={mode} />} />
           <Route path="/saved" element={<SavedPage mode={mode} />} />
+          <Route path="/credits" element={<CreditsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
         </ErrorBoundary>
       </main>
-      <footer className={`border-t border-line px-4 pt-5 text-sm text-muted sm:px-6 ${pathname === "/results" ? "pb-24" : "pb-5"}`}>
-        Campus locations © OpenStreetMap contributors, available under the{" "}
-        <a className="underline" href="https://www.openstreetmap.org/copyright">
-          Open Database License
-        </a>
-        .
-        {feedback && (
-          <>
-            {" "}
+      <footer className={`border-t border-line text-sm text-muted ${pathname === "/results" ? "pb-24" : "mt-20"}`}>
+        <div className="mx-auto flex max-w-7xl flex-col gap-x-8 gap-y-2 px-4 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:px-6">
+          <p className="sm:mr-auto">Campus photos don’t show homes for rent. Not affiliated with these universities.</p>
+          <Link className="underline" to="/credits">
+            Photo credits
+          </Link>
+          <a className="underline" href="https://www.openstreetmap.org/copyright">
+            Maps © OpenStreetMap contributors
+          </a>
+          {feedback && (
             <a className="underline" href={feedback} target="_blank" rel="noopener noreferrer">
               Send feedback<span className="sr-only"> (opens in a new tab)</span>
             </a>
-          </>
-        )}
+          )}
+        </div>
       </footer>
     </div>
   );

@@ -2,15 +2,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { campusLabel, money } from "../lib/format";
+import { AREA_RADIUS_METERS, ATTRIBUTION, TILE_URL } from "../lib/map";
 import type { Campus, SearchResult } from "../types/api";
 
-const TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const ATTRIBUTION =
-  import.meta.env.VITE_MAP_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const MAX_ZOOM = 19;
-const AREA_RADIUS_METERS = 600;
 
 interface Props {
   campus: Campus;

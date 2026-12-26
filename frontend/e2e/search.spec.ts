@@ -23,12 +23,12 @@ test("search, compare filters, edit and go back", async ({ page }) => {
   // Edit keeps the campus; new settings change the results.
   await page.getByRole("link", { name: "Edit search" }).click();
   await expect(page.getByRole("group", { name: "Campus", exact: true })).toContainText("Tandon");
-  await page.getByText("Studio", { exact: true }).click();
+  await page.getByLabel("Housing type").selectOption("studio");
   await page.getByRole("button", { name: "Search homes" }).click();
   await expect(page.getByText("No demo homes fit this search")).toBeVisible();
 
   await page.goBack();
-  await expect(page.getByRole("radio", { name: "Studio" })).toBeChecked();
+  await expect(page.getByLabel("Housing type")).toHaveValue("studio");
   await page.getByLabel("Monthly budget").fill("3000");
   await page.getByRole("button", { name: "Search homes" }).click();
   await expect(page.getByRole("article")).toHaveCount(2);
@@ -39,8 +39,18 @@ test("campus without listings shows no coverage", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("No listings for");
 });
 
+test("browse to a campus from its photo", async ({ page }) => {
+  await page.goto("/saved");
+  await page.getByRole("link", { name: "Campuses" }).click();
+  const photo = page.getByRole("link", { name: /NYU Washington Square/ });
+  await expect(photo).toBeInViewport();
+  await photo.click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Homes near New York University, Washington Square");
+  await expect(page.getByRole("article").first()).toBeVisible();
+});
+
 test("pages do not scroll sideways", async ({ page }) => {
-  for (const url of ["/", "/results?campus=nyu-tandon&budget=5000&commute=60&mode=transit&type=any"]) {
+  for (const url of ["/", "/credits", "/results?campus=nyu-tandon&budget=5000&commute=60&mode=transit&type=any"]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(
@@ -102,6 +112,7 @@ test("filter, map and compare stay in step", async ({ page, isMobile }) => {
 
 test("describe a search, check the form, then see how it ran", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Describe it instead" }).click();
   await page
     .getByLabel("Describe what you want")
     .fill("Room near NYU under $1,900, up to 25 minutes by subway, have to move in 2027-02-01");

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Street } from "../components/Buildings";
+import { BrowseCampuses } from "../components/BrowseCampuses";
 import { CampusPicker } from "../components/CampusPicker";
 import { ChoiceGroup } from "../components/ChoiceGroup";
 import { DescribeSearch } from "../components/DescribeSearch";
 import { RecentSearches } from "../components/RecentSearches";
 import { Chevron } from "../components/ui";
 import { fetchCampuses } from "../lib/api";
+import { HERO } from "../lib/campuses";
 import { todayIso } from "../lib/format";
 import {
   BASES,
@@ -25,14 +26,14 @@ import {
   toSearchParams,
   type FormValues,
 } from "../lib/preferences";
-import type { Campus, DescribedPreferences } from "../types/api";
+import type { Campus, DescribedPreferences, SourceKind } from "../types/api";
 
 const usesMore = (f: FormValues) =>
   Boolean(f.moveIn || f.bedrooms) || f.basis !== DEFAULT_FORM.basis || f.priority !== DEFAULT_FORM.priority;
 
 type Errors = Partial<Record<"campus" | "budget" | "moveIn", string>>;
 
-export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
+export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEnabled: boolean | null }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const campusId = params.get("campus");
@@ -43,6 +44,7 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
   const [errors, setErrors] = useState<Errors>({});
   // Open from the start when a hidden setting isn't at its default.
   const [more, setMore] = useState(() => usesMore(toFormValues(params)));
+  const [describing, setDescribing] = useState(false);
   const campusRef = useRef<HTMLInputElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
   const moveInRef = useRef<HTMLInputElement>(null);
@@ -120,23 +122,29 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
     }
   }
 
+  // Browsing keeps the filters. An unfinished budget falls back to the starting one.
+  const browse = (id: string) =>
+    `/results?${toSearchParams(id, parseBudget(form.budget) === null ? { ...form, budget: DEFAULT_FORM.budget } : form)}`;
+
   return (
-    <div className="page sm:!pt-10">
-      <div className="grid items-end gap-x-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)]">
-        <div className="pb-5 sm:pb-9">
-          <h1 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.025em] sm:text-[2.5rem] lg:text-[2.875rem]">
+    <>
+      <div className="relative isolate bg-ink">
+        <picture>
+          <source media="(max-width: 40rem)" srcSet={HERO.small} />
+          <img src={HERO.large} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
+        </picture>
+        {/* Darkens the photo just enough to read the headline. */}
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/45 to-black/10" />
+        <div className="mx-auto max-w-7xl px-4 pt-28 pb-32 sm:px-6 sm:pt-52 sm:pb-40 lg:pt-64">
+          <h1 className="font-display text-[3.25rem] leading-[0.98] tracking-[-0.03em] text-white sm:text-[5rem] lg:text-[6.25rem]">
             Find a home near campus
           </h1>
-          <p className="mt-3 max-w-[34rem] text-lg leading-snug text-muted">
-            Say what you can pay and how far you’ll travel. We compare the monthly cost and the trip,
-            and point out what a listing leaves out.
-          </p>
         </div>
-        <Street className="h-24 w-full sm:h-auto" />
       </div>
 
-      <form noValidate onSubmit={submit} className="rounded-b-panel border border-t-2 border-line border-t-ink bg-card">
-        <div className="grid gap-x-5 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <form noValidate aria-label="Search" onSubmit={submit} className="relative z-10 -mt-22 rounded-panel bg-card shadow-float sm:-mt-26">
+        <div className="grid gap-x-4 gap-y-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
           <CampusPicker
             selected={campus}
             restoring={restoring}
@@ -149,69 +157,47 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
             error={errors.campus}
             inputRef={campusRef}
           />
-          <div>
-            <label htmlFor="budget" className="mb-1.5 block text-sm font-semibold">
-              Monthly budget
-            </label>
-            <div className="relative">
-              <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
-                $
-              </span>
-              <input
-                ref={budgetRef}
-                id="budget"
-                className="field pl-7"
-                inputMode="numeric"
-                autoComplete="off"
-                value={form.budget}
-                aria-invalid={Boolean(errors.budget)}
-                aria-describedby={`budget-hint${errors.budget ? " budget-error" : ""}`}
-                onChange={(e) => update({ budget: e.target.value.replace(/[$,\s]/g, "") })}
-              />
-            </div>
-            <p id="budget-hint" className="note mt-1.5">
-              Has to cover {COVERS[form.basis]}.
-            </p>
-            {errors.budget && <Problem id="budget-error">{errors.budget}</Problem>}
-          </div>
-          <div>
-            <div className="mb-1.5 flex justify-between text-sm">
-              <label htmlFor="commute" className="font-semibold">
-                Longest one-way commute
+          <button type="submit" className="btn-primary min-h-15 text-lg max-sm:order-1 sm:mt-[1.625rem] sm:self-start sm:px-10">
+            Search homes
+          </button>
+          <div className="grid grid-cols-2 items-start gap-3 sm:col-span-2 lg:grid-cols-4 lg:gap-4">
+            <div>
+              <label htmlFor="budget" className={LABEL}>
+                Monthly budget
               </label>
-              <output htmlFor="commute" className="font-semibold">
-                {form.commute} min
-              </output>
+              <div className="relative">
+                <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
+                  $
+                </span>
+                <input
+                  ref={budgetRef}
+                  id="budget"
+                  className="field pl-7"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={form.budget}
+                  aria-invalid={Boolean(errors.budget)}
+                  aria-describedby={`budget-hint${errors.budget ? " budget-error" : ""}`}
+                  onChange={(e) => update({ budget: e.target.value.replace(/[$,\s]/g, "") })}
+                />
+              </div>
+              <p id="budget-hint" className="sr-only">
+                Has to cover {COVERS[form.basis]}.
+              </p>
+              {errors.budget && <Problem id="budget-error">{errors.budget}</Problem>}
             </div>
-            <input
-              id="commute"
-              type="range"
-              className="block h-11 w-full accent-forest"
-              min={COMMUTE_MIN}
-              max={COMMUTE_MAX}
-              step={COMMUTE_STEP}
-              value={form.commute}
-              aria-valuetext={`${form.commute} minutes`}
-              onChange={(e) => update({ commute: Number(e.target.value) })}
-            />
+            <Choice id="type" label="Housing type" options={HOUSING_TYPES} value={form.type} onChange={(type) => update({ type })} />
+            <Choice id="commute" label="Longest commute" options={COMMUTES} value={String(form.commute)} onChange={(commute) => update({ commute: Number(commute) })} />
+            <Choice id="mode" label="Travel by" options={TRAVEL_MODES} value={form.mode} onChange={(mode) => update({ mode })} />
           </div>
-        </div>
-
-        <div className="grid gap-x-5 gap-y-5 px-4 pb-5 sm:px-6 sm:pb-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3.4fr)]">
-          <ChoiceGroup
-            legend="How you’ll get to campus"
-            name="mode"
-            options={TRAVEL_MODES}
-            value={form.mode}
-            onChange={(mode) => update({ mode })}
-          />
-          <ChoiceGroup
-            legend="Housing type"
-            name="type"
-            options={HOUSING_TYPES}
-            value={form.type}
-            onChange={(type) => update({ type })}
-          />
+          <div className="-my-2 flex flex-wrap gap-x-6 text-[0.9375rem] max-sm:order-2 sm:col-span-2">
+            <Toggle open={more} controls="more-options" onClick={() => setMore(!more)}>
+              More filters
+            </Toggle>
+            <Toggle open={describing} controls="describe-search" onClick={() => setDescribing(!describing)}>
+              Describe it instead
+            </Toggle>
+          </div>
         </div>
 
         <div id="more-options" hidden={!more} className="border-t border-line px-4 py-5 sm:px-6">
@@ -272,40 +258,52 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-x-6 gap-y-2 border-t border-line p-4 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-6">
-          <button type="submit" className="btn-primary min-h-12 text-[1.0625rem] sm:px-10">
-            Search homes
-          </button>
-          <button
-            type="button"
-            aria-expanded={more}
-            aria-controls="more-options"
-            className="link justify-center no-underline hover:underline"
-            onClick={() => setMore(!more)}
-          >
-            {more ? "Fewer options" : "Move-in date, bedrooms and more"}
-            <Chevron open={more} />
-          </button>
-        </div>
+        <DescribeSearch hidden={!describing} aiEnabled={aiEnabled} onRead={fillIn} onCampus={setCampus} />
       </form>
+      </div>
 
-      <DescribeSearch aiEnabled={aiEnabled} onRead={fillIn} onCampus={setCampus} />
       <RecentSearches />
+      <BrowseCampuses mode={mode} linkTo={browse} />
+    </>
+  );
+}
 
-      <section aria-labelledby="every-home" className="mt-14 border-t border-line pt-8">
-        <h2 id="every-home" className="heading">
-          What you’ll see for every home
-        </h2>
-        <dl className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-3">
-          {EVERY_HOME.map(([term, text]) => (
-            <div key={term}>
-              <dt className="font-semibold">{term}</dt>
-              <dd className="mt-1 text-muted">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+const LABEL = "mb-1.5 block text-sm font-semibold";
+
+const COMMUTES = Array.from({ length: (COMMUTE_MAX - COMMUTE_MIN) / COMMUTE_STEP + 1 }, (_, i) => {
+  const minutes = COMMUTE_MIN + i * COMMUTE_STEP;
+  return { value: String(minutes), label: `${minutes} min` };
+});
+
+function Choice<T extends string>(props: {
+  id: string;
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={props.id} className={LABEL}>
+        {props.label}
+      </label>
+      <select id={props.id} className="field" value={props.value} onChange={(e) => props.onChange(e.target.value as T)}>
+        {props.options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
     </div>
+  );
+}
+
+function Toggle(props: { open: boolean; controls: string; onClick: () => void; children: string }) {
+  return (
+    <button type="button" aria-expanded={props.open} aria-controls={props.controls} className="link no-underline hover:underline" onClick={props.onClick}>
+      {props.children}
+      <Chevron open={props.open} />
+    </button>
   );
 }
 
@@ -314,12 +312,6 @@ const COVERS: Record<FormValues["basis"], string> = {
   rent_and_fees: "rent and required fees",
   with_utilities: "rent, required fees and utilities",
 };
-
-const EVERY_HOME = [
-  ["The monthly cost", "Rent, required fees and utilities, added up. If the listing doesn’t state one, we say so."],
-  ["The trip to campus", "Minutes one way, walking, by transit or driving, with where the estimate came from."],
-  ["Why it ranks where it does", "A score from two things: how much of your budget and how much of your time are left over."],
-] as const;
 
 const Problem = ({ id, children }: { id: string; children: string }) => (
   <p id={id} className="mt-1 text-sm font-semibold text-danger">

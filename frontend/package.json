@@ -15,6 +15,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.0",
     "@fontsource-variable/schibsted-grotesk": "^6.0.0",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",

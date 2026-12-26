@@ -5,6 +5,7 @@ import { BASES, HOUSING_TYPES, PRIORITIES, TRAVEL_MODES } from "../lib/preferenc
 import type { Campus, DescribedPreferences } from "../types/api";
 
 interface Props {
+  hidden: boolean;
   /** null until the server says. Nothing can be sent before the page can say where it goes. */
   aiEnabled: boolean | null;
   onRead: (settings: DescribedPreferences) => void;
@@ -12,7 +13,7 @@ interface Props {
 }
 
 /** Fills in the form from a sentence. The user always checks it and starts the search. */
-export function DescribeSearch({ aiEnabled, onRead, onCampus }: Props) {
+export function DescribeSearch({ hidden, aiEnabled, onRead, onCampus }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,9 +43,9 @@ export function DescribeSearch({ aiEnabled, onRead, onCampus }: Props) {
 
   const filled = read ? describe(read) : [];
   return (
-    <section className="mt-8 max-w-3xl">
+    <section id="describe-search" hidden={hidden} className="border-t border-line p-4 sm:px-6 sm:py-5">
       <label htmlFor="describe" className="block font-semibold">
-        Describe what you want <span className="font-normal text-muted">(optional)</span>
+        Describe what you want
       </label>
       <p id="describe-hint" className="note mt-0.5">
         We’ll fill in the form above for you to check.{" "}

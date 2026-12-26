@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { PERIOD_LABEL, calendarDate, checkedDate, commuteNote, housingLabel, money, tripLabel } from "../lib/format";
 import type { SearchResult } from "../types/api";
-import { HomeDrawing } from "./Buildings";
+import { SpotMap } from "./ListingImage";
 
 interface Props {
   results: SearchResult[];
@@ -180,7 +180,7 @@ export function CompareDialog({ results, onClose, onRemove }: Props) {
             {results.map(({ listing }) => (
               <th key={listing.id} role="columnheader" scope="col" className={`${CELL} pt-4 font-normal`}>
                 <div aria-hidden="true" className="mb-3 aspect-[4/3] max-w-40 overflow-hidden rounded-control">
-                  <HomeDrawing type={listing.housing_type} seed={listing.id} />
+                  <SpotMap place={listing} />
                 </div>
                 <span className="block leading-snug font-semibold wrap-anywhere">{listing.title}</span>
                 <span className="note mt-0.5 block leading-snug">{listing.address_or_area}</span>

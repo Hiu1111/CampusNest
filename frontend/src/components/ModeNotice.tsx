@@ -14,7 +14,7 @@ export function ModeNotice({ mode }: { mode: SourceKind | null }) {
   if (!mode)
     return (
       // Holds the space, so the page doesn’t jump when the answer comes.
-      <div role="status" className="min-h-[3.75rem] sm:min-h-9">
+      <div role="status" className="min-h-[3.5rem] bg-ink text-white sm:min-h-9">
         {slow && (
           <Strip>
             Connecting to the server. If nobody has used it for a while, it can take about a minute to start.
@@ -24,15 +24,14 @@ export function ModeNotice({ mode }: { mode: SourceKind | null }) {
     );
   if (mode === "demo")
     return (
-      <aside aria-label="Demo notice" className="bg-demo text-demo-ink">
+      <aside aria-label="Demo notice" className="bg-ink text-white">
         <Strip>
-          <strong>Demo — fictional data.</strong> Every home, price and commute time here is made up.
-          Nothing shown can be rented.
+          <strong>Demo — fictional data.</strong> Homes, prices and commute times are made up. None can be rented.
         </Strip>
       </aside>
     );
   return (
-    <aside aria-label="Data notice" className="border-b border-line bg-mist">
+    <aside aria-label="Data notice" className="bg-ink text-white">
       <Strip>
         {mode === "rentcast" ? (
           <>
@@ -51,5 +50,5 @@ export function ModeNotice({ mode }: { mode: SourceKind | null }) {
 }
 
 const Strip = ({ children }: { children: ReactNode }) => (
-  <p className="px-4 py-2 text-sm leading-5 sm:px-6">{children}</p>
+  <p className="px-4 py-2 text-sm leading-5 sm:px-6 sm:text-center">{children}</p>
 );

@@ -83,8 +83,10 @@ test("the server being down or busy is explained, and retrying works", async ({ 
 
 test("no known accessibility problems", async ({ page, isMobile }) => {
   await page.goto("/");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Describe it instead" }).click();
   await expect(page.getByLabel("Describe what you want")).toBeVisible();
-  await page.getByRole("button", { name: "Move-in date, bedrooms and more" }).click();
+  await page.getByRole("button", { name: "More filters" }).click();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Search homes" }).click();
   await page.getByRole("combobox", { name: "Campus" }).fill("NYU");
@@ -110,8 +112,11 @@ test("no known accessibility problems", async ({ page, isMobile }) => {
   await page.goto("/results?campus=uconn-stamford&budget=1800&commute=30&mode=transit&type=any");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("No listings for");
   await expectAccessible(page);
-  await page.goto("/nowhere");
-  await expectAccessible(page);
+  for (const url of ["/credits", "/nowhere"]) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectAccessible(page);
+  }
 });
 
 test("search with the keyboard only", async ({ page, isMobile }) => {

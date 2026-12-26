@@ -12,6 +12,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | 4. Multi-agent orchestration | **Complete, 2026-12-25.** Optional AI built, never run live |
 | 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), no pilot yet |
 | Redesign | **Complete, 2026-12-25.** Same features, new interface |
+| Second redesign | **Complete, 2026-12-26.** Photo-led homepage and campus browsing, same features |
 | Demo site | **[Live](https://campusnest-demo.onrender.com), 2026-12-26.** Render's free plan, fictional data only |
 
 ## Demo site checklist
@@ -23,12 +24,23 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 - [x] Public files and answers checked for keys, contact details, source maps and local paths: none
 - [x] Auto Sync is off, so a change on GitHub doesn't deploy itself
 
+## Second redesign checklist
+
+- [x] Drawn buildings and beige removed: white pages, dark type, forest green, a serif for headlines
+- [x] Homepage led by a neighborhood photo and one large campus search, with four short filters beside it
+- [x] Seven campuses to browse by photo. Each opens its homes with the filters already set
+- [x] Eight photos under Creative Commons licenses, each license checked at its source and credited on `/credits`
+- [x] Campus photos never sit where a home's photo would, and say what they show
+- [x] Homes without a photo get a small map of the spot, or a circle when only the neighborhood is known
+- [x] "What you'll see" and other explaining text removed; demo and data warnings kept
+- [x] Checked by eye at 320, 390, 768, 1024, 1440 and 1920 pixels wide
+
 ## Redesign checklist
 
 - [x] Weaknesses found first: every home in its own rounded box, pill badges everywhere, stock icons, the map
   squeezed beside the list, a long form before the first search, five agents' details shown to everyone, and phones
   getting the desktop layout stacked
-- [x] One set of colors, type sizes and shapes in `index.css`; shared parts in `components/ui.tsx` and `Buildings.tsx`
+- [x] One set of colors, type sizes and shapes in `index.css`; shared parts in `components/ui.tsx`
 - [x] Homepage, results, cards, comparison, saved, import, loading, empty and error pages redesigned
 - [x] Phones: list and map take turns, filters fold into one line, comparison fits without sideways scrolling
 - [x] Search progress is one plain line and five parts; each agent's report opens on request
@@ -150,9 +162,9 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 |---|---|
 | Backend tests (pytest) | 342 passed, on Python 3.12 and 3.13 |
 | Backend types (mypy) | Clean |
-| Frontend tests (Vitest) | 60 passed |
+| Frontend tests (Vitest) | 63 passed |
 | Frontend types and production build | Clean |
-| Browser tests (Playwright, Chrome, production build) | 20 passed on desktop and phone sizes; 1 skipped: keyboard-only on a phone |
+| Browser tests (Playwright, Chrome, production build) | 22 passed on desktop and phone sizes; 1 skipped: keyboard-only on a phone |
 | Known flaws in packages | None found by pip-audit and npm audit |
 | Server image, rehearsed without Docker | Clean install starts in production mode, `/docs` is off, search 61 in a minute is refused |
 | Benchmark | From Phase 4; the 27 scenarios were rerun as tests and still pass |
@@ -250,11 +262,13 @@ a physical phone, Safari, Firefox. Import was tested with made-up rows titled "T
 
 ### Redesign
 
-- **A building with a lit window** is the logo and stands in for missing photos. Lit windows show what the rent covers.
-  Every drawing is labeled, so nobody takes it for the real building.
+- **Photos show places, never homes for rent.** A stock interior next to a listing would mislead, so a home without its
+  own photo gets a map instead.
+- **The campus list is also in the page,** so it can be browsed while a sleeping server starts. A test keeps it equal
+  to the server's list.
 - **Cost and commute are drawn against the student's own limits,** because "how much room is left" is the question.
 - **"Lowest" and "Shortest" appear in the comparison only when every value is known.**
-- **One font, no icon or component library added.** The new font replaced two others.
+- **Two fonts, no icon or component library added.** The serif is for headlines only.
 - **Movement is short and stops** for people who ask their device for less motion.
 - **The page waits up to 75 seconds for the server and says why,** because a free demo server sleeps.
 

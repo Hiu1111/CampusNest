@@ -7,6 +7,7 @@ import { FilterBar } from "../components/FilterBar";
 import { ListingCard } from "../components/ListingCard";
 import { PageHeading } from "../components/ui";
 import { useHousingSearch } from "../hooks/useHousingSearch";
+import { CAMPUSES } from "../lib/campuses";
 import { calendarDate, localDate, campusLabel, money, plural, tripLabel } from "../lib/format";
 import { toFormValues, toPreferences, toSearchParams, type FormValues } from "../lib/preferences";
 import { MAX_SAVED, rememberSearch, savedHomes, toggleSaved } from "../lib/saved";
@@ -103,7 +104,7 @@ function Results({ preferences, ...rest }: FilterProps & { preferences: SearchPr
         <FilterBar values={rest.filters} onChange={rest.onFilter} />
       )}
       {state.status === "loading" ? (
-        <LoadingResults runs={runs} />
+        <LoadingResults runs={runs} campusId={preferences.campus_id} />
       ) : (
         <LoadedResults data={state.data} refreshing={state.refreshing} runs={runs} {...rest} />
       )}
@@ -234,7 +235,8 @@ function LoadedResults({
 
       <div className={SPLIT}>
         <div className="min-w-0">
-          <header className="px-4 pt-5 pb-3 sm:px-6 lg:pt-7">
+          <header className="px-4 pt-5 pb-3 sm:px-6 sm:pt-6">
+            <CampusPhoto id={data.campus.id} />
             <PageHeading>Homes near {campusLabel(data.campus)}</PageHeading>
             <ExtraFilters filters={data.filters} />
             <div className="mt-1 flex flex-wrap items-center gap-x-5 text-[0.9375rem]">
@@ -265,7 +267,7 @@ function LoadedResults({
               </p>
             )}
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-3 sm:clear-right">
               {/* With nothing found, the heading below says so. This stays for screen readers. */}
               <p
                 role="status"
@@ -379,11 +381,6 @@ function LoadedResults({
               and OpenStreetMap.
             </p>
           )}
-          {all.some((r) => !r.listing.image_url) && (
-            <p className="note mt-1">
-              Drawings stand in for photos. The lit windows show what the rent covers, not the real building.
-            </p>
-          )}
           <SearchRecord runs={data.agent_runs} />
           </div>
         </div>
@@ -474,6 +471,18 @@ function LoadedResults({
         />
       )}
     </>
+  );
+}
+
+/** Sets the place. Its label keeps it from being taken for a photo of a home. */
+function CampusPhoto({ id }: { id: string }) {
+  const photo = CAMPUSES.find((c) => c.id === id)?.photo;
+  if (!photo) return null;
+  return (
+    <figure className="float-right mb-4 ml-6 hidden w-56 sm:block">
+      <img src={photo.small} alt="" className="aspect-[3/2] w-full rounded-control object-cover" />
+      <figcaption className="mt-1.5 text-xs text-muted">Campus area: {photo.shows}</figcaption>
+    </figure>
   );
 }
 
@@ -598,11 +607,13 @@ function Excluded({ counts }: { counts: SearchResponse["excluded"] }) {
   );
 }
 
-function LoadingResults({ runs }: { runs: AgentRun[] }) {
+function LoadingResults({ runs, campusId }: { runs: AgentRun[]; campusId: string }) {
   return (
     // The same shape as the results, so the page doesn’t jump when the homes arrive.
       <div className={SPLIT}>
-        <div className="min-h-dvh px-4 pt-5 sm:px-6 lg:pt-7">
+        <div className="min-h-dvh">
+          <div className="px-4 pt-5 sm:px-6 sm:pt-6">
+          <CampusPhoto id={campusId} />
           <PageHeading>Searching for homes…</PageHeading>
           <p role="status" className="sr-only">
             Loading results. {working(runs)}
@@ -621,6 +632,7 @@ function LoadingResults({ runs }: { runs: AgentRun[] }) {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         </div>
         <div className={`${MAP_COLUMN} hidden bg-mist lg:sticky lg:block`} />

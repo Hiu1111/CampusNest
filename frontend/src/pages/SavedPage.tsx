@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { HomeDrawing } from "../components/Buildings";
+import { SpotMap } from "../components/ListingImage";
 import { LimitLine, PageHeading, SourceLabel } from "../components/ui";
 import { lookupListings } from "../lib/api";
-import { HOUSING_LABEL, checkedDate, localDate, money, plural } from "../lib/format";
+import { checkedDate, localDate, money, plural } from "../lib/format";
 import { toPreferences } from "../lib/preferences";
 import { removeSaved, savedHomes, type SavedHome } from "../lib/saved";
 import { useStore } from "../lib/storage";
-import type { HousingType, Listing, SourceKind } from "../types/api";
+import type { Listing, SourceKind } from "../types/api";
 
 type Check =
   | { status: "checking" }
@@ -124,7 +124,7 @@ function Saved({ home, mode, check, onRemove }: SavedProps) {
       className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-line py-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[11rem_minmax(0,1fr)_18rem]"
     >
       <div aria-hidden="true" className="aspect-square self-start overflow-hidden rounded-control sm:row-span-2 sm:aspect-[4/3] lg:row-span-1">
-        <HomeDrawing type={typeOf(home.housing)} seed={home.id} />
+        <SpotMap place={check.status === "done" ? check.current.get(home.id) : undefined} />
       </div>
       <div className="min-w-0">
         <p className="figure text-[1.625rem] leading-none">
@@ -173,10 +173,6 @@ function Saved({ home, mode, check, onRemove }: SavedProps) {
     </article>
   );
 }
-
-/** Saved homes keep the type as words. Anything unrecognized gets the plain house. */
-const typeOf = (label: string): HousingType =>
-  (Object.keys(HOUSING_LABEL) as HousingType[]).find((t) => HOUSING_LABEL[t] === label) ?? "entire_home";
 
 const ACTION = "link text-[0.9375rem] wrap-anywhere";
 

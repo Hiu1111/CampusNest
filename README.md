@@ -8,10 +8,10 @@ what each listing leaves out.
 **[Try the live demo](https://campusnest-demo.onrender.com)** with fictional homes. The free server sleeps when nobody uses it, so the first
 visit can take about a minute to start.
 
-![Results near NYU Tandon in demo mode: filters on top, ranked homes on the left and a map on the right](docs/screenshots/results.png)
+![The homepage: a photo of Boston rowhouses behind a campus search bar with budget, housing type and commute filters](docs/screenshots/search.png)
 
-*All screenshots show demo mode. Every home, price and commute time in them is fictional. The buildings are
-drawings: CampusNest never shows a made-up photo.*
+*All screenshots show demo mode. Every home, price and commute time in them is fictional. The photos show real
+campuses and neighborhoods, never a home for rent. A home without its own photo gets a small map instead.*
 
 - **Search 7 campuses** of NYU, Northeastern and UConn by budget, commute, travel mode and housing type.
 - **See the real cost:** rent, required fees and utilities added up, with unknown costs named instead of guessed.
@@ -137,7 +137,9 @@ student sees progress and most failures still give a usable answer or a clear me
 
 ## Screenshots
 
-![The homepage: a search form under a drawn row of buildings](docs/screenshots/search.png)
+![Browsing campuses by photo](docs/screenshots/campuses.png)
+
+![Results near NYU Tandon in demo mode: filters on top, ranked homes on the left and a map on the right](docs/screenshots/results.png)
 
 ![Three homes compared side by side](docs/screenshots/compare.png)
 
@@ -291,5 +293,10 @@ Campus coordinates, demo neighborhood centers and map © OpenStreetMap contribut
 [ODbL](https://www.openstreetmap.org/copyright). Commute times, when on, from
 [Transitous and its sources](https://transitous.org/sources/). Maps by [Leaflet](https://leafletjs.com).
 
-The code is under the [MIT license](LICENSE). Listings from RentCast or an import are not, and none are in this
+Campus and neighborhood photos are by Rick Berk, Boss Tweed, Edward Orde, Daderot, ajay_suresh, Kenneth C. Zirkel,
+bormang2 and WikileaksIntern. Each keeps its own Creative Commons license, listed with its source in
+[campuses.ts](frontend/src/lib/campuses.ts) and on the site’s [photo credits](https://campusnest-demo.onrender.com/credits) page.
+CampusNest isn’t affiliated with these universities.
+
+The code is under the [MIT license](LICENSE). The photos are not. Listings from RentCast or an import are not, and none are in this
 repository. To report a security problem, see [SECURITY.md](SECURITY.md).

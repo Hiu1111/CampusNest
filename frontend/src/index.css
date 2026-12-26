@@ -4,37 +4,32 @@
 @theme {
   --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
 
-  --color-paper: #f7f4ec; /* the page */
-  --color-card: #fffefb; /* things on the page */
-  --color-line: #ded9cc; /* dividers */
-  --color-field: #85836f; /* edges of controls, dark enough to see */
-  --color-ink: #23272a;
-  --color-muted: #5b5f5a;
-  --color-forest: #1f4f3b;
-  --color-forest-dark: #163a2b;
-  --color-mist: #e9ede2; /* selected and quiet backgrounds */
-  --color-lamp: #f0b43c; /* the lit window: only in the logo and drawings */
-  --color-demo: #f8e6b8; /* cautions */
+  --font-display: "Newsreader Variable", Georgia, serif; /* headlines only */
+
+  --color-paper: #ffffff; /* the page */
+  --color-card: #ffffff; /* things on the page */
+  --color-line: #e3e6e3; /* dividers */
+  --color-field: #7f8782; /* edges of controls, dark enough to see */
+  --color-ink: #141a17;
+  --color-muted: #56605a;
+  --color-forest: #1c4d3a;
+  --color-forest-dark: #123527;
+  --color-mist: #f1f5f2; /* selected and quiet backgrounds */
+  --color-demo: #fbf0d3; /* cautions */
   --color-demo-ink: #573a02;
   --color-danger: #a3291c;
 
-  --radius-control: 0.3125rem;
-  --radius-panel: 0.5rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
 
-  --shadow-float: 0 1px 2px rgb(35 39 42 / 0.08), 0 8px 24px rgb(35 39 42 / 0.14);
+  --shadow-float: 0 1px 3px rgb(20 26 23 / 0.1), 0 12px 32px rgb(20 26 23 / 0.16);
 
   --animate-rise: rise 0.35s ease-out both;
-  --animate-lamp: lamp 0.9s ease-out 0.5s both;
   --animate-working: working 1.4s ease-in-out infinite;
   @keyframes rise {
     /* Movement only: fading text would be hard to read on the way in. */
     from {
       transform: translateY(6px);
-    }
-  }
-  @keyframes lamp {
-    from {
-      fill: var(--color-forest-dark);
     }
   }
   @keyframes working {
@@ -73,6 +68,12 @@
     outline: 3px solid var(--color-forest);
     outline-offset: 2px;
   }
+  select.field {
+    appearance: none;
+    padding-right: 1.875rem;
+    text-overflow: ellipsis;
+    background: var(--color-card) url("./assets/chevron.svg") no-repeat right 0.625rem center / 0.8125rem;
+  }
   h1:focus {
     outline: none;
   }
@@ -80,10 +81,10 @@
 
 /* Layout and type */
 @utility page {
-  @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12;
+  @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12;
 }
 @utility title {
-  @apply text-[1.625rem] leading-tight font-bold tracking-tight sm:text-[2rem];
+  @apply font-display text-[1.875rem] leading-[1.12] font-medium tracking-[-0.015em] sm:text-[2.375rem];
 }
 @utility heading {
   @apply text-xl font-bold tracking-tight;
@@ -124,8 +125,9 @@
   font-family: var(--font-sans);
   background: var(--color-mist);
 }
-.leaflet-tile-pane {
-  filter: saturate(0.4) sepia(0.12) brightness(1.03);
+.leaflet-tile-pane,
+.spot-map img {
+  filter: saturate(0.45) brightness(1.04);
 }
 .leaflet-bar {
   border: 1px solid var(--color-field) !important;

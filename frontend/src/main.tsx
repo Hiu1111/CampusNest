@@ -1,3 +1,4 @@
+import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/schibsted-grotesk";
 import "./index.css";
 import { StrictMode } from "react";

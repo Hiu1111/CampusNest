@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
+import { CAMPUSES, HERO } from "../src/lib/campuses";
 import { commuteNote } from "../src/lib/format";
+import catalog from "../../backend/app/fixtures/campuses.json";
 import type {
   AgentName,
   AgentRun,
@@ -188,8 +190,9 @@ describe("search page", () => {
     const budget = screen.getByLabelText("Monthly budget");
     await user.clear(budget);
     await user.type(budget, "$1,500");
-    await user.click(screen.getByRole("radio", { name: "Studio" }));
-    await user.click(screen.getByRole("radio", { name: "Walking" }));
+    await user.selectOptions(screen.getByLabelText("Housing type"), "Studio");
+    await user.selectOptions(screen.getByLabelText("Longest commute"), "20 min");
+    await user.selectOptions(screen.getByLabelText("Travel by"), "Walking");
     await user.click(screen.getByRole("button", { name: "Search homes" }));
 
     await screen.findByRole("heading", { level: 1, name: /Homes near/ });
@@ -198,8 +201,45 @@ describe("search page", () => {
       campus_id: "nyu-washington-square",
       max_monthly_budget_cents: 150_000,
       housing_type: "studio",
+      max_commute_minutes: 20,
       travel_mode: "walking",
     });
+  });
+
+  it("opens a campus from its photo with the filters already set", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    open("/");
+    await user.selectOptions(screen.getByLabelText("Housing type"), "Studio");
+    const campuses = screen.getByRole("region", { name: "Browse by campus" });
+    expect(within(campuses).getAllByRole("link")).toHaveLength(CAMPUSES.length);
+    expect(within(campuses).getByRole("link", { name: /UConn Storrs/ })).toHaveAttribute(
+      "href",
+      "/results?campus=uconn-storrs&budget=1800&commute=30&mode=transit&type=studio",
+    );
+    expect(await within(campuses).findByRole("link", { name: /Northeastern Oakland.*No demo homes yet/ })).toBeVisible();
+  });
+
+  it("shows every campus the server knows, each with a credited photo", async () => {
+    const facts = (c: { id: string; university_name: string; campus_name: string; city: string; state: string }) =>
+      [c.id, c.university_name, c.campus_name, c.city, c.state].join("|");
+    expect(CAMPUSES.map(facts).sort()).toEqual((catalog as Parameters<typeof facts>[0][]).map(facts).sort());
+
+    mockApi();
+    open("/credits");
+    await screen.findByRole("heading", { level: 1, name: "Photo credits" });
+    for (const p of [HERO, ...CAMPUSES.map((c) => c.photo)]) {
+      expect(p.small && p.large).toBeTruthy();
+      expect(screen.getByRole("link", { name: `Original photo of ${p.shows}` })).toHaveAttribute("href", p.source);
+    }
+  });
+
+  it("goes to the campuses from another page", async () => {
+    mockApi();
+    Element.prototype.scrollIntoView = vi.fn();
+    open("/saved");
+    await userEvent.click(screen.getByRole("link", { name: "Campuses" }));
+    expect(await screen.findByRole("heading", { name: "Browse by campus" })).toHaveFocus();
   });
 
   it("explains an invalid budget", async () => {
@@ -823,6 +863,7 @@ describe("describing a search", () => {
   async function fill(answer: DescribedPreferences) {
     const fetchMock = mockApi(() => new Response(JSON.stringify(answer)));
     open("/?type=studio");
+    await userEvent.click(screen.getByRole("button", { name: "Describe it instead" }));
     await userEvent.type(await screen.findByLabelText(/Describe what you want/), "a place");
     await userEvent.click(screen.getByRole("button", { name: "Fill in the form" }));
     return fetchMock;
@@ -832,8 +873,8 @@ describe("describing a search", () => {
     const fetchMock = await fill(described());
     expect(await screen.findByText(/\$1,500 a month, up to 20 min, walking/)).toBeVisible();
     expect(screen.getByLabelText("Monthly budget")).toHaveValue("1500");
-    expect(screen.getByRole("radio", { name: "Walking" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Studio" })).toBeChecked();
+    expect(screen.getByLabelText("Travel by")).toHaveValue("walking");
+    expect(screen.getByLabelText("Housing type")).toHaveValue("studio");
     expect(screen.getByRole("group", { name: "Campus" })).toHaveTextContent("Tandon");
     expect(fetchMock.mock.calls.some(([url]) => url.includes("/api/search"))).toBe(false);
   });

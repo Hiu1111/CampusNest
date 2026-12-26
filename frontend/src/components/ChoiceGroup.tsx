@@ -17,7 +17,7 @@ export function ChoiceGroup<T extends string>({ legend, name, options, value, on
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center bg-card px-2 py-1.5 text-center text-[0.9375rem] leading-tight whitespace-normal hover:bg-mist has-checked:bg-forest has-checked:font-semibold has-checked:text-white has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-lamp sm:px-3 sm:whitespace-nowrap ${options.length > 3 ? "first:col-span-2" : ""}`}
+            className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center bg-card px-2 py-1.5 text-center text-[0.9375rem] leading-tight whitespace-normal hover:bg-mist has-checked:bg-forest has-checked:font-semibold has-checked:text-white has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-field has-checked:has-focus-visible:outline-white sm:px-3 sm:whitespace-nowrap ${options.length > 3 ? "first:col-span-2" : ""}`}
           >
             <input
               type="radio"

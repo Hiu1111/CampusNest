@@ -51,7 +51,7 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
     return (
       <div role="group" aria-label="Campus">
         <p className="mb-1.5 text-sm font-semibold">Campus</p>
-        <div className="flex items-center justify-between gap-3 rounded-control border border-forest bg-mist py-1 pl-3 pr-1.5">
+        <div className="flex items-center min-h-15 justify-between gap-3 rounded-control border border-forest bg-mist py-1 pl-4 pr-2">
           {selected ? (
             <CampusText campus={selected} />
           ) : (
@@ -75,7 +75,7 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
     );
   }
 
-  let hint = "Type a school or city, then choose your campus.";
+  let hint = "";
   if (search.status === "loading") hint = "Looking for campuses…";
   else if (search.status === "error") hint = `${search.message} Edit the name to try again.`;
   else if (search.status === "ready") {
@@ -95,15 +95,20 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
       <label htmlFor={`${id}-input`} className="mb-1.5 block text-sm font-semibold">
         Campus
       </label>
+      <div className="relative">
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute top-5 left-4 size-5 fill-none stroke-ink" strokeWidth="2" strokeLinecap="round">
+        <circle cx="8.5" cy="8.5" r="5.5" />
+        <path d="m13 13 4.5 4.5" />
+      </svg>
       <input
         ref={inputRef}
         id={`${id}-input`}
-        className="field"
+        className="field min-h-15 pl-12 text-lg"
         type="text"
         role="combobox"
         autoComplete="off"
         maxLength={100}
-        placeholder="e.g. NYU Tandon"
+        placeholder="Search by university or city"
         aria-expanded={showList}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
@@ -124,7 +129,7 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
         role="listbox"
         aria-label="Matching campuses"
         hidden={!showList}
-        className="absolute inset-x-0 z-10 top-[4.75rem] max-h-80 overflow-auto rounded-panel border border-field bg-card shadow-float"
+        className="absolute inset-x-0 z-10 top-full mt-1.5 max-h-80 overflow-auto rounded-panel border border-field bg-card shadow-float"
       >
         {candidates.map((campus, i) => (
           <li
@@ -132,7 +137,7 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
             id={`${id}-${i}`}
             role="option"
             aria-selected={i === active}
-            className={`cursor-pointer border-b border-line px-3 py-2.5 last:border-0 ${i === active ? "bg-mist" : ""}`}
+            className={`cursor-pointer border-b border-line px-4 py-3 last:border-0 ${i === active ? "bg-mist" : ""}`}
             onMouseEnter={() => setActive(i)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose(campus)}
@@ -141,7 +146,8 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
           </li>
         ))}
       </ul>
-      <p id={`${id}-hint`} role="status" className="mt-1.5 text-sm text-muted">
+      </div>
+      <p id={`${id}-hint`} role="status" className="mt-1.5 text-sm text-muted empty:hidden">
         {hint}
       </p>
       {error && (

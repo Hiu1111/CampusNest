@@ -23,7 +23,7 @@ export function RecentSearches() {
   const searches = useStore(recentSearches);
   if (searches.length === 0) return null;
   return (
-    <section aria-labelledby="recent" className="mt-10">
+    <section aria-labelledby="recent" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
       <div className="flex flex-wrap items-center gap-x-4">
         <h2 id="recent" className="heading">
           Recent searches
