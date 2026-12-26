@@ -224,7 +224,7 @@ describe("results page", () => {
     expect(within(card).queryByRole("link")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Fits your search" })).toBeNull();
     expect(screen.getByRole("heading", { name: /Might fit/ })).toBeVisible();
-    expect(screen.getByText(/1 home isn’t on the map/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 home isn’t on the map/)).toBeInTheDocument();
     expect(within(card).queryByRole("button", { name: /Show on map/ })).toBeNull();
   });
 
@@ -405,6 +405,7 @@ describe("ranking, map and comparison", () => {
       (await screen.findAllByRole("button", { name: "Show on map Bravo" }))[0]!;
 
     expect(await inCard()).toHaveAttribute("aria-pressed", "false");
+    await waitFor(marker); // the map loads after the list
     fireEvent.click(marker());
     expect(await inCard()).toHaveAttribute("aria-pressed", "true");
     expect(marker()).toHaveAttribute("aria-pressed", "true");
@@ -423,6 +424,7 @@ describe("ranking, map and comparison", () => {
     open(RESULTS);
     const marker = () => screen.getByRole("button", { name: /^3 homes: Alpha; Bravo; Charlie/, hidden: true });
     await screen.findByRole("article", { name: "Alpha" });
+    await waitFor(marker); // the map loads after the list
     expect(marker()).toHaveTextContent("3 homes");
     fireEvent.click(marker());
     expect(marker()).toHaveTextContent("$1,500 (1 of 3)");
