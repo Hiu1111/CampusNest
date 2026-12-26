@@ -1,7 +1,7 @@
 # Deployment
 
-**Nothing has been deployed.** The steps below were prepared from Render's documentation on 2026-12-25 and have not
-been tried on Render. Prices can change; check [their pricing](https://render.com/pricing).
+**The demo site is live** at <https://campusnest-demo.onrender.com>, deployed on 2026-12-26 with the steps below. The live-listings
+steps come from Render's documentation and have not been tried. Prices can change; check [their pricing](https://render.com/pricing).
 
 | | Demo site | Live site |
 |---|---|---|
@@ -27,7 +27,8 @@ its documentation doesn't say. If it does, stop and decide first.
 
 1. Publish the repository on GitHub, and let the CI checks pass.
 2. In Render, choose **New > Blueprint** and pick the repository. It reads [render.yaml](../render.yaml).
-3. It asks for two addresses. Use the ones Render will give the services, such as:
+3. It asks for two addresses. **Don't leave them blank:** the server then refuses to start, and the website looks for a
+   server on the visitor's own computer. If that happens, add them under each service's **Environment** and deploy again. Use the ones Render will give the services, such as:
    - `FRONTEND_ORIGIN`: `https://campusnest-demo.onrender.com`, without a slash at the end
    - `VITE_API_BASE_URL`: `https://campusnest-demo-api.onrender.com`
 4. If a name was taken, Render picks another address. Correct both values and deploy both services again.
@@ -80,7 +81,9 @@ unknown paths to `index.html`, and copy the headers from `render.yaml`. Run one 
 The rate limit counts by visitor address. Behind a proxy, that address comes from the `X-Forwarded-For` header, and
 visitors can fake its beginning. `TRUSTED_PROXIES` says how many entries at the end to believe.
 
-`render.yaml` uses 1. **Render's documentation didn't say how many proxies it uses, so check this:**
+`render.yaml` uses 3, measured on Render on 2026-12-26. With 1, the address changed between requests and nobody was limited.
+With 4, made-up addresses dodged the limit. With 3, they didn't. Render doesn't document this, so **check again if you
+change hosts or the limit stops working:**
 
 - **Too low:** everyone shares one limit. Search over 60 times in a minute from one network. If a phone on mobile
   data is then refused too, raise it by one.

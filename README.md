@@ -5,6 +5,9 @@
 Helps college students compare housing near a specific campus by monthly cost and commute, and shows
 what each listing leaves out.
 
+**[Try the live demo](https://campusnest-demo.onrender.com)** with fictional homes. The free server sleeps when nobody uses it, so the first
+visit can take about a minute to start.
+
 ![Results near NYU Tandon in demo mode: filters on top, ranked homes on the left and a map on the right](docs/screenshots/results.png)
 
 *All screenshots show demo mode. Every home, price and commute time in them is fictional. The buildings are
@@ -16,7 +19,7 @@ drawings: CampusNest never shows a made-up photo.*
 - **Save homes and return to recent searches.** No account: both stay in your browser.
 - **Watch the search run:** five rule-based agents report what they are doing as they work.
 
-**Status:** ready to deploy as a demo, but not deployed. No students have used it yet. What's left before a
+**Status:** the demo is live on Render's free plan, with fictional data only. No students have used it yet. What's left before a
 launch is in the [launch checklist](docs/launch-checklist.md).
 
 | Mode | What it shows | Needs |

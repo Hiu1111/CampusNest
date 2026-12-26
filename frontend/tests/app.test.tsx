@@ -210,6 +210,36 @@ describe("search page", () => {
     await user.click(screen.getByRole("button", { name: "Search homes" }));
     expect(screen.getByLabelText("Monthly budget")).toHaveAccessibleDescription(/whole dollar amount/);
   });
+
+  it("searches an edited search before a slow server returns the campus name", async () => {
+    const api = mockApi();
+    const answer = api.getMockImplementation()!;
+    api.mockImplementation((url, init) =>
+      url.includes("/api/campuses") ? new Promise(() => {}) : answer(url, init),
+    );
+    const user = userEvent.setup();
+    open("/?campus=nyu-tandon&budget=1800");
+    expect(await screen.findByText("Loading your campus…")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Search homes" }));
+    expect(await screen.findByRole("article", { name: "Mystery share" })).toBeVisible();
+  });
+
+  it("keeps a campus being changed empty when the old name arrives late", async () => {
+    const api = mockApi();
+    const answer = api.getMockImplementation()!;
+    let arrive = () => {};
+    api.mockImplementation(async (url, init) => {
+      if (url.includes("/api/campuses")) await new Promise<void>((done) => (arrive = done));
+      return answer(url, init);
+    });
+    const user = userEvent.setup();
+    open("/?campus=nyu-tandon&budget=1800");
+    await user.click(await screen.findByRole("button", { name: /^Change/ }));
+    await act(async () => arrive());
+    expect(screen.getByRole("combobox", { name: "Campus" })).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Search homes" }));
+    expect(screen.getByText("Choose a campus from the list.")).toBeVisible();
+  });
 });
 
 describe("results page", () => {

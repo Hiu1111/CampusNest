@@ -24,10 +24,10 @@ Ticked items were done and checked by 2026-12-26. The rest need the owner.
 ## Before a demo site
 
 - [x] Demo rehearsed with its exact settings: no outside connections, and it refuses API keys
-- [ ] Create a Render account and agree to its terms, or choose another host. Don't add a payment method
-- [ ] Deploy using the [guide](deployment.md), then do its "After deploying" checks
-- [ ] Turn Auto Sync off in the Blueprint's settings
-- [ ] Check the visitor address setting
+- [x] Create a Render account and agree to its terms. Don't add a payment method
+- [x] Deploy using the [guide](deployment.md), then do its "After deploying" checks
+- [x] Turn Auto Sync off in the Blueprint's settings
+- [x] Check the visitor address setting. It had to change from 1 to 3
 
 ## Before showing real listings to anyone else
 

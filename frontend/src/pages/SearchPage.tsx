@@ -38,6 +38,8 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
   const campusId = params.get("campus");
   const [form, setForm] = useState(() => toFormValues(params));
   const [campus, setCampus] = useState<Campus | null>(null);
+  // The address already says which campus. Only its name is on the way from the server.
+  const [restoring, setRestoring] = useState(Boolean(campusId));
   const [errors, setErrors] = useState<Errors>({});
   // Open from the start when a hidden setting isn't at its default.
   const [more, setMore] = useState(() => usesMore(toFormValues(params)));
@@ -51,18 +53,22 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
 
   // Restore the campus when the user comes back to edit a search.
   useEffect(() => {
-    if (!campusId) return;
+    if (!campusId || !restoring) return;
     const controller = new AbortController();
     fetchCampuses("", controller.signal).then(
       ({ candidates }) => {
         if (controller.signal.aborted) return;
         const previous = candidates.find((c) => c.id === campusId);
-        if (previous) setCampus((current) => current ?? previous);
+        if (previous) setCampus(previous);
+        setRestoring(false);
       },
-      () => {}, // The picker stays empty and the user can choose again.
+      () => {
+        // The picker comes back empty and the user can choose again.
+        if (!controller.signal.aborted) setRestoring(false);
+      },
     );
     return () => controller.abort();
-  }, [campusId]);
+  }, [campusId, restoring]);
 
   function update(change: Partial<FormValues>) {
     setForm((current) => ({ ...current, ...change }));
@@ -71,7 +77,10 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
   /** Changes only what the description stated. Everything else stays as it was. */
   function fillIn(read: DescribedPreferences) {
     const [only] = read.campuses;
-    if (read.campuses.length > 0) setCampus(read.campuses.length === 1 ? only! : null);
+    if (read.campuses.length > 0) {
+      setCampus(read.campuses.length === 1 ? only! : null);
+      setRestoring(false);
+    }
     const change: Partial<FormValues> = {};
     if (read.max_monthly_budget_cents !== null) change.budget = String(read.max_monthly_budget_cents / 100);
     if (read.max_commute_minutes !== null) change.commute = read.max_commute_minutes;
@@ -89,7 +98,8 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
   function submit(event: FormEvent) {
     event.preventDefault();
     const found: Errors = {};
-    if (!campus) found.campus = "Choose a campus from the list.";
+    const chosen = campus?.id ?? (restoring ? campusId : null);
+    if (!chosen) found.campus = "Choose a campus from the list.";
     if (parseBudget(form.budget) === null)
       found.budget = `Enter a whole dollar amount from $${BUDGET_MIN} to $${BUDGET_MAX.toLocaleString("en-US")}.`;
     if (moveInRef.current?.validity.badInput) found.moveIn = "Enter a complete date, or clear it.";
@@ -102,8 +112,8 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
       setMore(true);
       requestAnimationFrame(() => moveInRef.current?.focus());
     }
-    else if (campus) {
-      const next = toSearchParams(campus.id, form);
+    else if (chosen) {
+      const next = toSearchParams(chosen, form);
       // Save the choices on this history entry so the Back button restores them.
       navigate(`/?${next}`, { replace: true });
       navigate(`/results?${next}`);
@@ -129,8 +139,10 @@ export function SearchPage({ aiEnabled }: { aiEnabled: boolean | null }) {
         <div className="grid gap-x-5 gap-y-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
           <CampusPicker
             selected={campus}
+            restoring={restoring}
             onSelect={(next) => {
               setCampus(next);
+              setRestoring(false);
               setErrors((e) => ({ ...e, campus: undefined }));
               if (!next) requestAnimationFrame(() => campusRef.current?.focus());
             }}

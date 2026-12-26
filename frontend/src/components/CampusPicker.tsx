@@ -4,13 +4,15 @@ import type { Campus } from "../types/api";
 
 interface Props {
   selected: Campus | null;
+  /** A campus was chosen earlier and its name is still loading. */
+  restoring: boolean;
   onSelect: (campus: Campus | null) => void;
   error?: string;
   inputRef: Ref<HTMLInputElement>;
 }
 
 /** Combobox that never picks a campus on the user's behalf, even for a single match. */
-export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
+export function CampusPicker({ selected, restoring, onSelect, error, inputRef }: Props) {
   const id = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -45,12 +47,18 @@ export function CampusPicker({ selected, onSelect, error, inputRef }: Props) {
     }
   }
 
-  if (selected) {
+  if (selected || restoring) {
     return (
       <div role="group" aria-label="Campus">
         <p className="mb-1.5 text-sm font-semibold">Campus</p>
         <div className="flex items-center justify-between gap-3 rounded-control border border-forest bg-mist py-1 pl-3 pr-1.5">
-          <CampusText campus={selected} />
+          {selected ? (
+            <CampusText campus={selected} />
+          ) : (
+            <span role="status" className="min-h-[2.625rem] content-center text-muted">
+              Loading your campus…
+            </span>
+          )}
           <button
             ref={changeRef}
             type="button"

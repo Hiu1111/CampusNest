@@ -20,8 +20,8 @@ services:
         value: none
       - key: LLM_PROVIDER
         value: none
-      - key: TRUSTED_PROXIES
-        value: "1"
+      - key: TRUSTED_PROXIES # measured on Render, see docs/deployment.md
+        value: "3"
       - key: FRONTEND_ORIGIN # the website's address, such as https://campusnest-demo.onrender.com
         sync: false
 

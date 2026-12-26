@@ -10,8 +10,18 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | RentCast live listings, before Phase 4 | **Complete, 2026-12-25.** Tested live at all 7 campuses |
 | Live commute times, before Phase 4 | **Complete, 2026-12-25.** Tested live at all 7 campuses |
 | 4. Multi-agent orchestration | **Complete, 2026-12-25.** Optional AI built, never run live |
-| 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), not deployed, no pilot yet |
+| 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), no pilot yet |
 | Redesign | **Complete, 2026-12-25.** Same features, new interface |
+| Demo site | **[Live](https://campusnest-demo.onrender.com), 2026-12-26.** Render's free plan, fictional data only |
+
+## Demo site checklist
+
+- [x] Both parts deployed on Render's free plan, with no outside services and no keys
+- [x] Browser tests run against the public site. Found and fixed: searching right after "Edit search" failed while a
+  slow server was still sending the campus name
+- [x] Visitor limit measured on Render and fixed: `TRUSTED_PROXIES` had to be 3, not 1
+- [x] Public files and answers checked for keys, contact details, source maps and local paths: none
+- [x] Auto Sync is off, so a change on GitHub doesn't deploy itself
 
 ## Redesign checklist
 
@@ -43,7 +53,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 - [x] Published at <https://github.com/Hiu1111/CampusNest> after a review of every file, commit and screenshot
 - [x] CI passes on GitHub, including the first build of the Docker image
 - [x] Two tests that failed only on GitHub's slower machines fixed: both acted before the page was ready
-- [ ] Deploying and the pilot: see the [launch checklist](docs/launch-checklist.md)
+- [ ] The pilot: see the [launch checklist](docs/launch-checklist.md)
 
 ## Phase 4 checklist
 
@@ -140,7 +150,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 |---|---|
 | Backend tests (pytest) | 342 passed, on Python 3.12 and 3.13 |
 | Backend types (mypy) | Clean |
-| Frontend tests (Vitest) | 58 passed |
+| Frontend tests (Vitest) | 60 passed |
 | Frontend types and production build | Clean |
 | Browser tests (Playwright, Chrome, production build) | 20 passed on desktop and phone sizes; 1 skipped: keyboard-only on a phone |
 | Known flaws in packages | None found by pip-audit and npm audit |
