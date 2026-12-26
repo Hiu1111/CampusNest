@@ -1,6 +1,6 @@
 # Deployment
 
-**The demo site is live** at <https://campusnest-demo.onrender.com>, deployed on 2026-12-26 with the steps below. The live-listings
+**The demo site is live** at <https://campusnest-demo.onrender.com>, last deployed on 2026-12-26 with the steps below. The live-listings
 steps come from Render's documentation and have not been tried. Prices can change; check [their pricing](https://render.com/pricing).
 
 | | Demo site | Live site |

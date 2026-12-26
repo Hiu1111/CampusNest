@@ -10,7 +10,7 @@ visit can take about a minute to start.
 
 ![The homepage: a photo of Boston rowhouses behind a campus search bar with budget, housing type and commute filters](docs/screenshots/search.png)
 
-*All screenshots show demo mode. Every home, price and commute time in them is fictional. The photos show real
+*All screenshots are from the live demo, taken 2026-12-26. Every home, price and commute time in them is fictional. The photos show real
 campuses and neighborhoods, never a home for rent. A home without its own photo gets a small map instead.*
 
 - **Find any U.S. campus** that grants degrees, about 4,000 of them. If a name fits several, you choose.

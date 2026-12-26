@@ -29,11 +29,13 @@ Ticked items were done and checked by 2026-12-26. The rest need the owner.
 - [x] Turn Auto Sync off in the Blueprint's settings
 - [x] Check the visitor address setting. It had to change from 1 to 3
 
-## Before redeploying the demo
+## Each time the demo is redeployed
 
-- [ ] Deploy both services together: the new website needs the new API, and the other way round
-- [ ] Try the conversation, a campus outside the seven, and "Find more listings" on the public site
-- [ ] Watch the free server's memory and start-up time. It now loads about 4,000 campuses
+Last done 2026-12-26, for Phase 6.
+
+- [x] Deploy both services, server first: the website and API have to match
+- [x] Try the conversation, a campus outside the seven, and "Find more listings" on the public site
+- [x] Check billing: no card, $0.00
 
 ## Before showing real listings to anyone else
 

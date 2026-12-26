@@ -13,7 +13,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), no pilot yet |
 | Redesign | **Complete, 2026-12-25.** Same features, new interface |
 | Second redesign | **Complete, 2026-12-26.** Photo-led homepage and campus browsing, same features |
-| 6. Nationwide search, roommates, conversation | **Built and tested, 2026-12-26.** Not deployed yet |
+| 6. Nationwide search, roommates, conversation | **Complete, 2026-12-26.** Live on the demo site |
 | Demo site | **[Live](https://campusnest-demo.onrender.com), 2026-12-26.** Render's free plan, fictional data only |
 
 ## Phase 6 checklist
@@ -52,6 +52,18 @@ check forced demo mode. Fees are unknown for all of these homes, so none is a co
 | Browser tests | 26 passed, 1 skipped (keyboard test on a phone) |
 | Agent evaluation | 30 of 30 demo searches, 0 errors in 36 larger ones |
 | Conversation | New phrases: 21 of 32 at first. All 138 after fixes |
+
+### Phase 6 on the public site, 2026-12-26
+
+- [x] Server and website deployed by hand to the same free Render services. Auto-deploy is still off
+- [x] Browser tests against the public site: 25 passed, 1 skipped (keyboard test on a phone)
+- [x] Five campuses viewed at 390, 768 and 1440 pixels wide. No sideways scrolling, no page errors
+- [x] The website contacts only itself, its own server and OpenStreetMap
+- [x] Outside links opened: Roomies in La Jolla, Apartments.com in La Jolla, Los Angeles and Athens, GA, and a Google search of ucsd.edu
+- [x] No keys, contact details, email addresses, local paths or source maps in the public files or answers
+- [x] The server refuses to start with RentCast, Transitous, AI or any API key. Imports are blocked, API docs are hidden
+- [x] Visitor limit: 60 searches a minute allowed, the next 15 refused, even with faked addresses
+- [x] Render: Hobby plan, no card on file, $0.00 this month. RentCast and Transitous counts unchanged
 
 ## Demo site checklist
 
@@ -332,6 +344,7 @@ a physical phone, Safari, Firefox. Import was tested with made-up rows titled "T
 - Rent is split evenly. It doesn't check lease rules on how many people can live there, or who pays a deposit.
 - Most schools have one campus point, from federal data that can be an office address. Seven were checked by hand and 10 looked up in OpenStreetMap.
 - The area filter matches words in the address, so a neighborhood RentCast doesn't name won't be found.
+- The comparison says "For the whole home" beside a split home's rent, but not beside its fees, utilities or one-time costs.
 - Links to other sites aren't checked when shown. Small towns can lead to an empty or missing page.
 - Nationwide choice makes RentCast's 40 requests a month easy to use up in live mode.
 - The page never sends a campus name to the Campus Agent; the picker already asks. That path is API only.
