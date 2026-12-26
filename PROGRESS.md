@@ -23,6 +23,9 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 - [x] Visitor limit measured on Render and fixed: `TRUSTED_PROXIES` had to be 3, not 1
 - [x] Public files and answers checked for keys, contact details, source maps and local paths: none
 - [x] Auto Sync is off, so a change on GitHub doesn't deploy itself
+- [x] Sleeping server: after 20 idle minutes the page showed in 1 second, said why it was waiting, and four visits
+  at once were ready by themselves in 18 seconds
+- [x] Second redesign deployed, and the browser tests pass against the public site: 21 passed, 1 skipped
 
 ## Second redesign checklist
 
