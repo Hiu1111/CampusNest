@@ -48,7 +48,7 @@ check forced demo mode. Fees are unknown for all of these homes, so none is a co
 | Check | Result |
 |---|---|
 | Backend tests, types | 534 passed; no type errors |
-| Frontend tests, types, build | 80 passed; no errors |
+| Frontend tests, types, build | 81 passed; no errors |
 | Browser tests | 26 passed, 1 skipped (keyboard test on a phone) |
 | Agent evaluation | 30 of 30 demo searches, 0 errors in 36 larger ones |
 | Conversation | New phrases: 21 of 32 at first. All 138 after fixes |
@@ -344,7 +344,6 @@ a physical phone, Safari, Firefox. Import was tested with made-up rows titled "T
 - Rent is split evenly. It doesn't check lease rules on how many people can live there, or who pays a deposit.
 - Most schools have one campus point, from federal data that can be an office address. Seven were checked by hand and 10 looked up in OpenStreetMap.
 - The area filter matches words in the address, so a neighborhood RentCast doesn't name won't be found.
-- The comparison says "For the whole home" beside a split home's rent, but not beside its fees, utilities or one-time costs.
 - Links to other sites aren't checked when shown. Small towns can lead to an empty or missing page.
 - Nationwide choice makes RentCast's 40 requests a month easy to use up in live mode.
 - The page never sends a campus name to the Campus Agent; the picker already asks. That path is API only.

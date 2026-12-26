@@ -1012,6 +1012,30 @@ describe("sharing a home", () => {
     expect(details.getByRole("row", { name: "Utilities Not stated Not stated" })).toBeVisible();
     expect(details.getByText(/ask what happens if someone leaves/)).toBeVisible();
   });
+
+  it("says which amounts in a comparison are for the whole home", async () => {
+    const shared: SearchResult = {
+      ...whole,
+      listing: { ...whole.listing, id: "shared", utilities_cents: 18_000 },
+      budget: { ...whole.budget, one_time_costs_cents: 405_000, unknown_recurring_items: [] },
+    };
+    const room: SearchResult = {
+      ...base,
+      match_status: "match",
+      listing: { ...base.listing, id: "room", title: "Room", mandatory_monthly_fees_cents: 4_000 },
+    };
+    mockApi(() => Response.json(response({ matches: [shared, room], incomplete: [] })));
+    open(`${RESULTS}&roommates=2`);
+    await userEvent.click(await screen.findByRole("button", { name: "Compare top 2" }));
+    const table = within(await screen.findByRole("dialog", { name: "Compare homes" }));
+    for (const label of ["Rent", "Required fees", "Utilities", "One-time costs"]) {
+      const cells = within(table.getByRole("rowheader", { name: label }).closest("tr")!).getAllByRole("cell");
+      // The room costs less, so it comes first.
+      expect(cells[0]).not.toHaveTextContent("For the whole home");
+      expect(cells[1]).toHaveTextContent("For the whole home");
+    }
+    expect(table.getByText("Your share, split 3 ways")).toBeVisible();
+  });
 });
 
 describe("outside searches", () => {

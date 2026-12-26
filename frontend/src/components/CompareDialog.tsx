@@ -13,6 +13,10 @@ interface Props {
 const UNKNOWN = <span className="italic text-muted">Not stated</span>;
 const monthly = (cents: number | null) => (cents === null ? UNKNOWN : `${money(cents)} / month`);
 
+/** An amount for the whole home has to say so when "your share" is shown beside it. */
+const wholeHome = (cents: number | null, { budget: b }: SearchResult) =>
+  !!cents && b.split_between > 1 && <Small>For the whole home</Small>;
+
 interface Row {
   label: string;
   render: (r: SearchResult) => ReactNode;
@@ -35,22 +39,35 @@ const ROWS: Record<string, Row> = {
   },
   rent: {
     label: "Rent",
-    render: ({ listing: l, budget: b }) => (
+    render: (r) => (
       <>
-        {monthly(l.monthly_rent_cents)}
-        {b.split_between > 1 && <Small>For the whole home</Small>}
-        {l.rent_period !== "month" && (
+        {monthly(r.listing.monthly_rent_cents)}
+        {wholeHome(r.listing.monthly_rent_cents, r)}
+        {r.listing.rent_period !== "month" && (
           <Small>
-            From {money(l.rent_cents)} per {PERIOD_LABEL[l.rent_period]}
+            From {money(r.listing.rent_cents)} per {PERIOD_LABEL[r.listing.rent_period]}
           </Small>
         )}
       </>
     ),
   },
-  fees: { label: "Required fees", render: (r) => monthly(r.listing.mandatory_monthly_fees_cents) },
+  fees: {
+    label: "Required fees",
+    render: (r) => (
+      <>
+        {monthly(r.listing.mandatory_monthly_fees_cents)}
+        {wholeHome(r.listing.mandatory_monthly_fees_cents, r)}
+      </>
+    ),
+  },
   utilities: {
     label: "Utilities",
-    render: ({ listing: l }) => (l.utilities_cents === 0 ? "Included" : monthly(l.utilities_cents)),
+    render: (r) => (
+      <>
+        {r.listing.utilities_cents === 0 ? "Included" : monthly(r.listing.utilities_cents)}
+        {wholeHome(r.listing.utilities_cents, r)}
+      </>
+    ),
   },
   total: {
     label: "Your known monthly cost",
@@ -75,8 +92,12 @@ const ROWS: Record<string, Row> = {
   },
   once: {
     label: "One-time costs",
-    render: ({ budget: b }) =>
-      b.one_time_costs_cents === null ? UNKNOWN : money(b.one_time_costs_cents),
+    render: (r) => (
+      <>
+        {r.budget.one_time_costs_cents === null ? UNKNOWN : money(r.budget.one_time_costs_cents)}
+        {wholeHome(r.budget.one_time_costs_cents, r)}
+      </>
+    ),
   },
   commute: {
     label: "Commute",
