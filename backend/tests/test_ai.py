@@ -336,7 +336,11 @@ def test_ai_fills_gaps_only_with_what_was_written(make):
         lambda r: {**NOTHING, "monthly_budget_dollars": 1700, "housing_type": "entire_home"}
     )
     campuses, fields, unclear = found(text, ai)
-    assert fields == {"max_monthly_budget_cents": 170_000, "housing_type": "entire_home"}
+    assert fields == {
+        "max_monthly_budget_cents": 170_000,
+        "housing_type": "entire_home",
+        "roommates": 0,
+    }
     assert campuses == ["nyu-washington-square"]
 
 

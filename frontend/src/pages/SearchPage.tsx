@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { Assistant } from "../components/Assistant";
 import { BrowseCampuses } from "../components/BrowseCampuses";
 import { CampusPicker } from "../components/CampusPicker";
 import { ChoiceGroup } from "../components/ChoiceGroup";
-import { DescribeSearch } from "../components/DescribeSearch";
 import { RecentSearches } from "../components/RecentSearches";
 import { Chevron } from "../components/ui";
-import { fetchCampuses } from "../lib/api";
+import { fetchCampus } from "../lib/api";
 import { HERO } from "../lib/campuses";
-import { todayIso } from "../lib/format";
+import { conversation, useConversation } from "../lib/conversation";
+import { money, todayIso } from "../lib/format";
 import {
   BASES,
+  BEDROOM_CHOICES,
   BUDGET_MAX,
   BUDGET_MIN,
   COMMUTE_MAX,
@@ -18,18 +20,22 @@ import {
   COMMUTE_STEP,
   DEFAULT_FORM,
   HOUSING_TYPES,
+  MAX_AREA,
   MAX_BEDROOMS,
+  NOTHING_STATED,
   PRIORITIES,
+  ROOMMATES,
   TRAVEL_MODES,
   parseBudget,
   toFormValues,
   toSearchParams,
+  withStated,
   type FormValues,
 } from "../lib/preferences";
-import type { Campus, DescribedPreferences, SourceKind } from "../types/api";
+import type { AssistantReply, Campus, SourceKind } from "../types/api";
 
 const usesMore = (f: FormValues) =>
-  Boolean(f.moveIn || f.bedrooms) || f.basis !== DEFAULT_FORM.basis || f.priority !== DEFAULT_FORM.priority;
+  Boolean(f.moveIn || f.bedrooms || f.area) || f.basis !== DEFAULT_FORM.basis || f.priority !== DEFAULT_FORM.priority;
 
 type Errors = Partial<Record<"campus" | "budget" | "moveIn", string>>;
 
@@ -44,7 +50,8 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
   const [errors, setErrors] = useState<Errors>({});
   // Open from the start when a hidden setting isn't at its default.
   const [more, setMore] = useState(() => usesMore(toFormValues(params)));
-  const [describing, setDescribing] = useState(false);
+  // Still open when the student comes back in the middle of a conversation.
+  const [describing, setDescribing] = useState(() => conversation.get().messages.length > 0);
   const campusRef = useRef<HTMLInputElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
   const moveInRef = useRef<HTMLInputElement>(null);
@@ -57,11 +64,10 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
   useEffect(() => {
     if (!campusId || !restoring) return;
     const controller = new AbortController();
-    fetchCampuses("", controller.signal).then(
-      ({ candidates }) => {
+    fetchCampus(campusId, controller.signal).then(
+      (previous) => {
         if (controller.signal.aborted) return;
-        const previous = candidates.find((c) => c.id === campusId);
-        if (previous) setCampus(previous);
+        setCampus(previous);
         setRestoring(false);
       },
       () => {
@@ -76,25 +82,30 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
     setForm((current) => ({ ...current, ...change }));
   }
 
-  /** Changes only what the description stated. Everything else stays as it was. */
-  function fillIn(read: DescribedPreferences) {
-    const [only] = read.campuses;
-    if (read.campuses.length > 0) {
-      setCampus(read.campuses.length === 1 ? only! : null);
+  const people = Number(form.roommates) + 1;
+  const budget = parseBudget(form.budget);
+  const said = useConversation().last?.settings ?? NOTHING_STATED;
+
+  /** Fills in the form with what was said, and searches once the student agrees. */
+  function follow(reply: AssistantReply) {
+    const next = withStated(form, reply.settings);
+    setForm(next);
+    if (usesMore(next)) setMore(true);
+    if (reply.campus || reply.campus_choices.length > 0) {
+      setCampus(reply.campus);
       setRestoring(false);
     }
-    const change: Partial<FormValues> = {};
-    if (read.max_monthly_budget_cents !== null) change.budget = String(read.max_monthly_budget_cents / 100);
-    if (read.max_commute_minutes !== null) change.commute = read.max_commute_minutes;
-    if (read.travel_mode) change.mode = read.travel_mode;
-    if (read.housing_type) change.type = read.housing_type;
-    if (read.move_in_date) change.moveIn = read.move_in_date;
-    if (read.min_bedrooms !== null) change.bedrooms = String(read.min_bedrooms);
-    if (read.budget_basis) change.basis = read.budget_basis;
-    if (read.priority) change.priority = read.priority;
-    update(change);
-    if (usesMore({ ...form, ...change })) setMore(true);
     setErrors({});
+    if (reply.action === "search" && reply.campus) {
+      conversation.update({ awaitingResults: true });
+      open(toSearchParams(reply.campus.id, next));
+    }
+  }
+
+  function open(search: URLSearchParams) {
+    // Save the choices on this history entry so the Back button restores them.
+    navigate(`/?${search}`, { replace: true });
+    navigate(`/results?${search}`);
   }
 
   function submit(event: FormEvent) {
@@ -115,10 +126,9 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
       requestAnimationFrame(() => moveInRef.current?.focus());
     }
     else if (chosen) {
-      const next = toSearchParams(chosen, form);
-      // Save the choices on this history entry so the Back button restores them.
-      navigate(`/?${next}`, { replace: true });
-      navigate(`/results?${next}`);
+      // A search from the form starts over. What was said before may no longer hold.
+      conversation.clear();
+      open(toSearchParams(chosen, form));
     }
   }
 
@@ -160,10 +170,10 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
           <button type="submit" className="btn-primary min-h-15 text-lg max-sm:order-1 sm:mt-[1.625rem] sm:self-start sm:px-10">
             Search homes
           </button>
-          <div className="grid grid-cols-2 items-start gap-3 sm:col-span-2 lg:grid-cols-4 lg:gap-4">
-            <div>
+          <div className="grid grid-cols-2 items-start gap-3 sm:col-span-2 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            <div className="max-sm:col-span-2">
               <label htmlFor="budget" className={LABEL}>
-                Monthly budget
+                Monthly budget{people > 1 && <span className="font-normal text-muted"> for you</span>}
               </label>
               <div className="relative">
                 <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
@@ -182,14 +192,32 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
                 />
               </div>
               <p id="budget-hint" className="sr-only">
-                Has to cover {COVERS[form.basis]}.
+                What you can pay yourself. Has to cover {COVERS[form.basis]}.
               </p>
               {errors.budget && <Problem id="budget-error">{errors.budget}</Problem>}
             </div>
+            <Choice id="roommates" label="Roommates" options={ROOMMATES} value={form.roommates} onChange={(roommates) => update({ roommates })} />
             <Choice id="type" label="Housing type" options={HOUSING_TYPES} value={form.type} onChange={(type) => update({ type })} />
             <Choice id="commute" label="Longest commute" options={COMMUTES} value={String(form.commute)} onChange={(commute) => update({ commute: Number(commute) })} />
             <Choice id="mode" label="Travel by" options={TRAVEL_MODES} value={form.mode} onChange={(mode) => update({ mode })} />
           </div>
+          {people > 1 && (
+            <div className="grid items-end gap-x-6 gap-y-3 sm:col-span-2 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+              <ChoiceGroup
+                legend="Bedrooms"
+                name="bedroom"
+                options={BEDROOM_CHOICES}
+                value={form.bedroom}
+                onChange={(bedroom) => update({ bedroom })}
+              />
+              <p className="note lg:pb-2.5">
+                {budget === null
+                  ? `Whole homes are split evenly ${people} ways.`
+                  : `Whole homes are split evenly ${people} ways, so up to ${money(budget * people * 100)} together.`}{" "}
+                Rooms are shown at their full price.
+              </p>
+            </div>
+          )}
           <div className="-my-2 flex flex-wrap gap-x-6 text-[0.9375rem] max-sm:order-2 sm:col-span-2">
             <Toggle open={more} controls="more-options" onClick={() => setMore(!more)}>
               More filters
@@ -234,6 +262,24 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
               {errors.moveIn && <Problem id="move-in-error">{errors.moveIn}</Problem>}
             </div>
             <div>
+              <label htmlFor="area" className="mb-1.5 block text-sm font-semibold">
+                Only in this town or neighborhood <span className="font-normal text-muted">(optional)</span>
+              </label>
+              <input
+                id="area"
+                className="field"
+                type="text"
+                autoComplete="off"
+                maxLength={MAX_AREA}
+                aria-describedby="area-hint"
+                value={form.area}
+                onChange={(e) => update({ area: e.target.value })}
+              />
+              <p id="area-hint" className="note mt-1.5">
+                Has to appear in the listing’s address, such as Brooklyn or Allston.
+              </p>
+            </div>
+            <div>
               <label htmlFor="bedrooms" className="mb-1.5 block text-sm font-semibold">
                 Minimum bedrooms <span className="font-normal text-muted">(optional)</span>
               </label>
@@ -258,7 +304,17 @@ export function SearchPage({ mode, aiEnabled }: { mode: SourceKind | null; aiEna
           </div>
         </div>
 
-        <DescribeSearch hidden={!describing} aiEnabled={aiEnabled} onRead={fillIn} onCampus={setCampus} />
+        <section
+          id="describe-search"
+          aria-labelledby="describe-title"
+          hidden={!describing}
+          className="border-t border-line p-4 sm:px-6 sm:py-5"
+        >
+          <h2 id="describe-title" className="mb-2.5 font-semibold">
+            Tell us what you’re looking for
+          </h2>
+          <Assistant settings={said} searched={false} aiEnabled={aiEnabled} onReply={follow} />
+        </section>
       </form>
       </div>
 

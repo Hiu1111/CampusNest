@@ -34,8 +34,11 @@ test("import a file, then find its listings in search", async ({ page }) => {
   const weekly = page.getByRole("article", { name: "TEST ONLY weekly room" });
   await expect(weekly).toContainText("$1,300 / month");
   await expect(weekly).toContainText("Averaged from $300 per week");
-  await expect(weekly).toContainText("when checked on Dec 24, 2026");
   await expect(weekly.getByRole("link")).toHaveAttribute("href", "https://example.com/t-1");
+  await weekly.getByRole("button", { name: /^Details/ }).click();
+  const details = page.getByRole("dialog", { name: "TEST ONLY weekly room" });
+  await expect(details).toContainText("when checked on Dec 24, 2026");
+  await details.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("article", { name: "TEST ONLY old check" })).toContainText(
     "This may be out of date.",
   );

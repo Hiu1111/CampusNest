@@ -55,7 +55,7 @@ def test_default_search_separates_matches_from_incomplete():
     assert ids(data["matches"]) == ["demo-01", "demo-02", "demo-08"]
     assert ids(data["provisional"]) == ["demo-07"]  # fees unknown, commute known
     assert data["incomplete"] == []
-    assert data["excluded"] == {"over_budget": 3, "over_commute": 1}
+    assert data["excluded"] == {"over_budget": 5, "over_commute": 1}
     assert data["duplicates_removed"] == 1
 
 
@@ -111,7 +111,7 @@ def test_unknown_utilities_stay_unknown():
 
 def test_min_bedrooms():
     data = search(min_bedrooms=2, max_monthly_budget_cents=500_000)
-    assert ids(data["matches"]) == ["demo-09"]
+    assert ids(data["matches"]) == ["demo-09", "demo-21"]
 
 
 def test_campus_without_listings_reports_no_coverage():
@@ -125,7 +125,7 @@ def test_filters_can_exclude_everything_without_losing_coverage():
     data = search(max_monthly_budget_cents=10_000)
     assert data["coverage"] == "available"
     assert data["matches"] == data["provisional"] == data["incomplete"] == []
-    assert data["excluded"] == {"over_budget": 8}
+    assert data["excluded"] == {"over_budget": 10}
 
 
 @pytest.mark.parametrize(

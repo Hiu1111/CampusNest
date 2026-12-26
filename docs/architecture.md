@@ -38,6 +38,14 @@ sequenceDiagram
 
 In demo mode there are no outside requests at all.
 
+**The conversation** is separate and stores nothing on the server. The browser sends each message with the settings so
+far to `POST /api/assistant`. Rules in `services/assistant.py` read it and answer with new settings and one next step:
+ask, confirm, search, sort, compare or explain. The page then runs an ordinary search. Prices and times in replies
+come from those results.
+
+**Campuses** come from three files in `backend/app/fixtures`: 7 checked by hand, 10 second campuses, and the federal
+IPEDS list, built by `scripts/build_universities.py`. A name that fits several is never decided for the student.
+
 ## Where things are
 
 | Part | Folder |
@@ -70,6 +78,7 @@ In demo mode there are no outside requests at all.
 | Imported listings, routes, other counts | `campusnest.db` | Routes 7 days |
 | Visitors' addresses | Memory, for rate limiting | Up to a minute |
 | Search settings | The page's own address | Not saved by the backend |
+| The conversation | The browser tab | Until the tab closes, or a search from the form |
 
 A saved home is a copy from the day it was saved. The Saved page asks our own backend whether each one is still
 listed and whether its rent changed. That never uses up a RentCast request.
@@ -84,7 +93,7 @@ listed and whether its rent changed. That never uses up a RentCast request.
 | Progress sent over the search request itself | Nothing about a search has to be stored |
 | No accounts | Nothing personal to protect or leak |
 | One backend process, SQLite | Enough for a pilot. More than one would need shared limits and a database server |
-| The map is downloaded separately | The first page needs 102 kB of code instead of 145 kB, compressed |
+| The map is downloaded separately | The first page needs 113 kB of code instead of 158 kB, compressed |
 
 Measured accuracy, time and failure handling are in [evaluation.md](evaluation.md). Decisions by phase are in
 [PROGRESS.md](../PROGRESS.md).

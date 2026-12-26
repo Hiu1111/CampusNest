@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { calendarDate, money, MODE_LABEL } from "../lib/format";
+import { calendarDate, money, MODE_LABEL, plural } from "../lib/format";
 import { HOUSING_TYPES, toPreferences } from "../lib/preferences";
 import { forgetSearch, recentSearches } from "../lib/saved";
 import { useStore } from "../lib/storage";
@@ -11,6 +11,8 @@ export function describeSettings(search: string): string {
   return [
     `${money(p.max_monthly_budget_cents)} a month`,
     `${p.max_commute_minutes} min ${MODE_LABEL[p.travel_mode]}`,
+    p.roommates > 0 && plural(p.roommates, "roommate", "roommates"),
+    p.area && `only in ${p.area}`,
     p.housing_type !== "any" && HOUSING_TYPES.find((t) => t.value === p.housing_type)!.label.toLowerCase(),
     p.min_bedrooms && `${p.min_bedrooms}+ bedrooms`,
     p.move_in_date && `by ${calendarDate(p.move_in_date)}`,

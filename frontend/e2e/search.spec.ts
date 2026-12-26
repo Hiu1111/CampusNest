@@ -84,10 +84,15 @@ test("filter, map and compare stay in step", async ({ page, isMobile }) => {
     await expect(summary).toBeInViewport({ ratio: 1 });
     await expect(summary).toContainText("Room in a 2-bedroom, utilities included");
     await summary.getByRole("button", { name: "Details" }).click();
+    const details = page.getByRole("dialog", { name: "Room in a 2-bedroom, utilities included" });
+    await expect(details).toContainText("Included in rent");
+    await details.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "List", exact: true }).click();
+  } else {
+    await expect(
+      page.getByRole("article", { name: "Room in a 2-bedroom, utilities included" }),
+    ).toBeInViewport();
   }
-  await expect(
-    page.getByRole("article", { name: "Room in a 2-bedroom, utilities included" }),
-  ).toBeInViewport();
   await expect(
     page.getByRole("button", { name: "Show on map Room in a 2-bedroom, utilities included" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -110,25 +115,58 @@ test("filter, map and compare stay in step", async ({ page, isMobile }) => {
   await expect(dialog).toBeHidden();
 });
 
-test("describe a search, check the form, then see how it ran", async ({ page }) => {
+test("describe a search, refine it from the results, then compare", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Describe it instead" }).click();
-  await page
-    .getByLabel("Describe what you want")
-    .fill("Room near NYU under $1,900, up to 25 minutes by subway, have to move in 2027-02-01");
-  await page.getByRole("button", { name: "Fill in the form" }).click();
-  await expect(page.getByText("$1,900 a month, up to 25 min")).toBeVisible();
+  const say = async (words: string) => {
+    await page.getByRole("textbox", { name: /Describe what you want|in your own words/ }).fill(words);
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+  await say("I’m going to NYU, have a $1,500 monthly budget and two roommates, within 30 minutes by subway");
   await page
     .getByRole("group", { name: "Which campus?" })
     .getByRole("button", { name: /Tandon/ })
     .click();
-  await expect(page.getByLabel("Monthly budget")).toHaveValue("1900");
-  await page.getByRole("button", { name: "Search homes" }).click();
-  await expect(page.getByRole("article").first()).toBeVisible();
-  await expect(page).toHaveURL(/campus=nyu-tandon&budget=1900&commute=25&mode=transit.*moveIn=2027-02-01/);
+  await expect(page.getByRole("list", { name: "Your search so far" })).toContainText("2 roommates, a bedroom each");
+  await expect(page.getByLabel(/^Monthly budget/)).toHaveValue("1500");
+  await expect(page.getByLabel("Roommates")).toHaveValue("2");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page).toHaveURL(/campus=nyu-tandon&budget=1500&commute=30&mode=transit.*roommates=2/);
+
+  const log = page.getByRole("log", { name: "Conversation" });
+  await expect(log).toContainText(/Cheapest: .* a month/);
+  await expect(page.getByRole("article").filter({ hasText: "split 3 ways" }).first()).toBeVisible();
+  await say("Increase my commute limit to 45 minutes and only show Brooklyn");
+  await expect(page).toHaveURL(/commute=45.*area=Brooklyn/);
+  await say("Compare the three best options");
+  const dialog = page.getByRole("dialog", { name: "Compare homes" });
+  await expect(dialog.getByRole("columnheader")).toHaveCount(4);
+  await expect(dialog).toContainText("Your share, split 3 ways");
+  await page.keyboard.press("Escape");
 
   await page.getByText("How this search ran").click();
   for (const agent of ["Campus", "Housing", "Transportation", "Budget", "Recommendation"])
     await expect(page.getByRole("listitem").filter({ hasText: `${agent} Agent` })).toContainText("Done");
   await expect(page.getByText("No AI wrote any of these results.")).toBeVisible();
+});
+
+test("any U.S. campus can be found, with other places to look when there are no homes", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Campus" });
+  await box.fill("university of georgia");
+  await page.getByRole("option", { name: /^University of Georgia .*Athens, GA/ }).click();
+  await page.getByRole("button", { name: "Search homes" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/No listings for University of Georgia/);
+  const more = page.getByRole("region", { name: "Find more listings" });
+  await expect(more.getByRole("link", { name: /^Search Roomies/ })).toHaveAttribute("href", /rooms\/athens-ga\/search\?maximum-rent=1800/);
+  await expect(more).toContainText("CampusNest hasn’t checked anything they show");
+});
+
+test("compare saved homes", async ({ page }) => {
+  await page.goto("/results?campus=nyu-tandon&budget=1500&commute=45&mode=transit&type=any&roommates=2");
+  for (const n of [0, 1]) await page.getByRole("button", { name: /^Save / }).nth(n).click();
+  await page.getByRole("link", { name: "Saved" }).click();
+  for (const n of [0, 1]) await page.getByRole("checkbox", { name: /^Compare/ }).nth(n).check();
+  await page.getByRole("button", { name: "Compare 2 homes" }).click();
+  await expect(page.getByRole("dialog").getByRole("columnheader")).toHaveCount(3);
 });

@@ -65,6 +65,8 @@ def home_facts(home_id: str, result: SearchResult, prefs: SearchPreferences) -> 
         "left_in_budget": _dollars(left),
         "commute": f"{minutes} min",
         "travel": "walking" if walks else result.commute.mode,
+        # So a share is never worded as the price of the home.
+        "cost_is_for": "one person's share" if budget.split_between > 1 else "the listed rent",
         "housing_type": result.listing.housing_type.replace("_", " "),
         "unknown_costs": [x.replace("_", " ") for x in budget.unknown_recurring_items],
     }

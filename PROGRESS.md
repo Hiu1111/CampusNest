@@ -13,7 +13,45 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), no pilot yet |
 | Redesign | **Complete, 2026-12-25.** Same features, new interface |
 | Second redesign | **Complete, 2026-12-26.** Photo-led homepage and campus browsing, same features |
+| 6. Nationwide search, roommates, conversation | **Built and tested, 2026-12-26.** Not deployed yet |
 | Demo site | **[Live](https://campusnest-demo.onrender.com), 2026-12-26.** Render's free plan, fictional data only |
+
+## Phase 6 checklist
+
+- [x] Search about 4,000 U.S. campuses from federal data, plus 10 second campuses. An unclear name always asks
+- [x] Budget for one person, 0 to 5 roommates, own or shared bedrooms. Whole homes are split evenly, rooms never are
+- [x] A home whose rent might be for one room isn't split. Unknown fees and utilities stay unknown
+- [x] Conversation that asks, confirms, searches and takes follow-ups: cheaper, area, commute, compare, explain
+- [x] Shorter cards, a details view with whole-home and one-person costs, comparison from results and saved homes
+- [x] Google search for an exact address when there is no original link. Never for demo homes
+- [x] "Find more listings" links, apart from results. Zillow left out because its terms don't allow our links
+- [x] 10 more demo homes: 3-bedrooms near NYU, Boston and Storrs, and homes near UC San Diego and USC
+- [x] Still five rule-based agents, no AI, nothing paid
+- [x] Checked by eye at 320, 390, 768, 1024, 1440 and 1920 pixels wide
+
+### Checks for five campuses
+
+| Campus | Found by | Demo homes | Live homes, $ and minutes |
+|---|---|---|---|
+| UConn Storrs | "UConn Storrs" | Yes | Not repeated. Tested live on 2026-12-25 |
+| NYU Tandon | "NYU Tandon" | Yes | 2 roommates, $1,500: 5 three-bedrooms. Cheapest seen $998 each, 11 min |
+| Northeastern Boston | "Northeastern Boston" | Yes | Not repeated. Tested live on 2026-12-25 |
+| UC San Diego | "UCSD", "UC San Diego" | Yes | 2 roommates, $1,600, 40 min: 4 three-bedrooms, such as $1,400 each, 27 min |
+| USC | "USC" asks which: Southern California or South Carolina | Yes | Alone, $1,800: studios from $835, 17 to 21 min |
+
+The live check used 2 RentCast requests (13 of 40 so far) and 4 Transitous lookups, all free. It ran by mistake:
+a check meant for demo mode picked up the live settings. The results were kept as this validation, and every later
+check forced demo mode. Fees are unknown for all of these homes, so none is a confirmed fit.
+
+### Final checks, 2026-12-26
+
+| Check | Result |
+|---|---|
+| Backend tests, types | 534 passed; no type errors |
+| Frontend tests, types, build | 80 passed; no errors |
+| Browser tests | 26 passed, 1 skipped (keyboard test on a phone) |
+| Agent evaluation | 30 of 30 demo searches, 0 errors in 36 larger ones |
+| Conversation | New phrases: 21 of 32 at first. All 138 after fixes |
 
 ## Demo site checklist
 
@@ -290,7 +328,12 @@ a physical phone, Safari, Firefox. Import was tested with made-up rows titled "T
 - The workflow is a few milliseconds slower than the plain pipeline. Its gain is progress and recovery.
 - AI notes and AI reading have never run against the real service. Quality, speed and cost are unknown.
 - Checks on AI notes compare figures and words, so a misleading sentence could still pass.
-- Described searches understand common phrases only, and only in English.
+- The conversation understands common phrases only, and only in English. It first got 21 of 32 new phrases right.
+- Rent is split evenly. It doesn't check lease rules on how many people can live there, or who pays a deposit.
+- Most schools have one campus point, from federal data that can be an office address. Seven were checked by hand and 10 looked up in OpenStreetMap.
+- The area filter matches words in the address, so a neighborhood RentCast doesn't name won't be found.
+- Links to other sites aren't checked when shown. Small towns can lead to an empty or missing page.
+- Nationwide choice makes RentCast's 40 requests a month easy to use up in live mode.
 - The page never sends a campus name to the Campus Agent; the picker already asks. That path is API only.
 - RentCast homes can't be confirmed fits, because it never gives required fees.
 - Few homes near NYU or Boston fit the default $1,800 budget, because RentCast lists whole homes.

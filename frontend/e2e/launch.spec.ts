@@ -95,7 +95,10 @@ test("no known accessibility problems", async ({ page, isMobile }) => {
 
   await page.goto(RESULTS);
   await expect(page.getByRole("article").first()).toBeVisible();
-  await page.getByText("Costs and details").first().click();
+  await page.getByRole("button", { name: /^Details for/ }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.getByText("How this search ran").click();
   await openFilters(page, isMobile);
   await expectAccessible(page);

@@ -309,7 +309,9 @@ def _transportation_task(state: SearchState) -> TransportationInput:
 def _budget(state: SearchState, runtime: Runtime[Services]) -> dict[str, Any]:
     housing = state["housing"]
     task = BudgetInput(
-        basis=state["request"].budget_basis, candidates=housing.candidates if housing else []
+        basis=state["request"].budget_basis,
+        people=state["request"].roommates + 1,
+        candidates=housing.candidates if housing else [],
     )
 
     def describe(out: BudgetOutput) -> _Report:

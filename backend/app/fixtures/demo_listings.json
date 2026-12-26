@@ -514,6 +514,256 @@
       },
       "latitude": 41.7704,
       "longitude": -72.7123
+    },
+    {
+      "id": "demo-21",
+      "external_id": "DEMO-21",
+      "title": "Entire 3-bedroom apartment",
+      "address_or_area": "Crown Heights, Brooklyn, NY",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 405000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "utilities_cents": 18000,
+      "mandatory_monthly_fees_cents": 6000,
+      "one_time_fees_cents": 405000,
+      "available_from": "2027-01-15",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 71,
+          "transit": 26,
+          "driving": 19
+        },
+        "nyu-washington-square": {
+          "walking": 110,
+          "transit": 33,
+          "driving": 27
+        }
+      },
+      "latitude": 40.6675,
+      "longitude": -73.9436
+    },
+    {
+      "id": "demo-22",
+      "external_id": "DEMO-22",
+      "title": "Entire 3-bedroom walk-up",
+      "address_or_area": "Bushwick, Brooklyn, NY",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 360000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 360000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "nyu-tandon": {
+          "walking": 82,
+          "transit": 38,
+          "driving": 22
+        },
+        "nyu-washington-square": {
+          "walking": 108,
+          "transit": 31,
+          "driving": 26
+        }
+      },
+      "latitude": 40.6943,
+      "longitude": -73.9187
+    },
+    {
+      "id": "demo-23",
+      "external_id": "DEMO-23",
+      "title": "Entire 3-bedroom apartment",
+      "address_or_area": "Mission Hill, Boston, MA",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 435000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "utilities_cents": 19500,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 870000,
+      "available_from": "2027-09-01",
+      "demo_commutes": {
+        "northeastern-boston": {
+          "walking": 21,
+          "transit": 15,
+          "driving": 9
+        }
+      },
+      "latitude": 42.3333,
+      "longitude": -71.102
+    },
+    {
+      "id": "demo-24",
+      "external_id": "DEMO-24",
+      "title": "Entire 3-bedroom house",
+      "address_or_area": "Willimantic, CT",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 210000,
+      "bedrooms": 3,
+      "bathrooms": 1.5,
+      "utilities_cents": 24000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 210000,
+      "available_from": "2027-06-01",
+      "demo_commutes": {
+        "uconn-storrs": {
+          "walking": 165,
+          "transit": 34,
+          "driving": 17
+        }
+      },
+      "latitude": 41.7155,
+      "longitude": -72.2177
+    },
+    {
+      "id": "demo-25",
+      "external_id": "DEMO-25",
+      "title": "Private room in a 4-bedroom home",
+      "address_or_area": "University City, San Diego, CA",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 125000,
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "utilities_cents": 7000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 125000,
+      "available_from": "2027-01-10",
+      "demo_commutes": {
+        "ipeds-110680": {
+          "walking": 52,
+          "transit": 19,
+          "driving": 11
+        }
+      },
+      "latitude": 32.8672,
+      "longitude": -117.2136
+    },
+    {
+      "id": "demo-26",
+      "external_id": "DEMO-26",
+      "title": "Entire 3-bedroom apartment",
+      "address_or_area": "Clairemont, San Diego, CA",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 420000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "utilities_cents": 21000,
+      "mandatory_monthly_fees_cents": 7500,
+      "one_time_fees_cents": 420000,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "ipeds-110680": {
+          "walking": 118,
+          "transit": 37,
+          "driving": 16
+        }
+      },
+      "latitude": 32.8195,
+      "longitude": -117.1822
+    },
+    {
+      "id": "demo-27",
+      "external_id": "DEMO-27",
+      "title": "Studio near the beach",
+      "address_or_area": "Pacific Beach, San Diego, CA",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 199500,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": null,
+      "mandatory_monthly_fees_cents": null,
+      "one_time_fees_cents": 199500,
+      "available_from": null,
+      "demo_commutes": {
+        "ipeds-110680": {
+          "walking": 112,
+          "transit": 33,
+          "driving": 17
+        }
+      },
+      "latitude": 32.7978,
+      "longitude": -117.2403
+    },
+    {
+      "id": "demo-28",
+      "external_id": "DEMO-28",
+      "title": "Private room in a shared house",
+      "address_or_area": "University Park, Los Angeles, CA",
+      "housing_type": "private_room",
+      "rent_scope": "per_person",
+      "rent_cents": 105000,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "utilities_cents": 6000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 105000,
+      "available_from": "2027-01-05",
+      "demo_commutes": {
+        "ipeds-123961": {
+          "walking": 13,
+          "transit": 10,
+          "driving": 6
+        }
+      },
+      "latitude": 34.0272,
+      "longitude": -118.284
+    },
+    {
+      "id": "demo-29",
+      "external_id": "DEMO-29",
+      "title": "Entire 3-bedroom duplex",
+      "address_or_area": "West Adams, Los Angeles, CA",
+      "housing_type": "entire_home",
+      "rent_scope": "whole_unit",
+      "rent_cents": 390000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "utilities_cents": 20000,
+      "mandatory_monthly_fees_cents": 0,
+      "one_time_fees_cents": 390000,
+      "available_from": "2027-01-20",
+      "demo_commutes": {
+        "ipeds-123961": {
+          "walking": 83,
+          "transit": 28,
+          "driving": 15
+        }
+      },
+      "latitude": 34.0294,
+      "longitude": -118.3525
+    },
+    {
+      "id": "demo-30",
+      "external_id": "DEMO-30",
+      "title": "Studio apartment",
+      "address_or_area": "Koreatown, Los Angeles, CA",
+      "housing_type": "studio",
+      "rent_scope": "whole_unit",
+      "rent_cents": 172500,
+      "bedrooms": 0,
+      "bathrooms": 1,
+      "utilities_cents": 6500,
+      "mandatory_monthly_fees_cents": 4000,
+      "one_time_fees_cents": 172500,
+      "available_from": "2027-02-01",
+      "demo_commutes": {
+        "ipeds-123961": {
+          "walking": 68,
+          "transit": 30,
+          "driving": 16
+        }
+      },
+      "latitude": 34.0618,
+      "longitude": -118.3054
     }
   ]
 }

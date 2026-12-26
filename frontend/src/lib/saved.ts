@@ -1,5 +1,5 @@
 import type { Campus, SearchResult, SourceKind } from "../types/api";
-import { BASIS_COST, campusLabel, checkedDate, housingLabel, tripLabel, unverifiedCosts } from "./format";
+import { BASIS_COST, campusLabel, lowerFirst, checkedDate, housingLabel, tripLabel, unverifiedCosts } from "./format";
 import { toPreferences } from "./preferences";
 import { createStore } from "./storage";
 
@@ -86,7 +86,10 @@ export function toggleSaved(result: SearchResult, campus: Campus, search: string
     housing: housingLabel(listing),
     campus: campusLabel(campus),
     cost_cents: budget.known_recurring_cost_cents,
-    cost_note: BASIS_COST[budget.basis] + (unknown ? `. ${unknown} unknown` : ""),
+    cost_note:
+      (budget.split_between > 1
+        ? `Your share of ${lowerFirst(BASIS_COST[budget.basis])}, split ${budget.split_between} ways`
+        : BASIS_COST[budget.basis]) + (unknown ? `. ${unknown} unknown` : ""),
     monthly_rent_cents: listing.monthly_rent_cents,
     minutes: commute.estimated_minutes,
     trip: tripLabel(commute),

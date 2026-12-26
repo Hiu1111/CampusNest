@@ -7,12 +7,15 @@ export type SourceKind = "demo" | "imported" | "rentcast";
 export type RentPeriod = "week" | "two_weeks" | "month" | "year";
 export type ExclusionReason =
   | "unavailable"
+  | "area"
   | "housing_type"
   | "bedrooms"
   | "over_budget"
   | "over_commute"
   | "available_too_late";
 export type Priority = "balanced" | "cost" | "commute";
+/** With roommates: a bedroom each, or up to two people in one. */
+export type BedroomChoice = "own" | "shared";
 export type BudgetBasis = "rent_only" | "rent_and_fees" | "with_utilities";
 export type ReasonCode =
   | "within_budget"
@@ -35,8 +38,11 @@ export interface Campus {
   longitude: number;
   timezone: string;
   driving_entrance: { latitude: number; longitude: number; label: string } | null;
-  /** False where the routing service lacks local bus schedules. */
-  local_transit_data: boolean;
+  /** null when the source gives none. */
+  address: string | null;
+  website: string | null;
+  /** False where the routing service lacks local bus schedules. null where nobody has checked. */
+  local_transit_data: boolean | null;
   source: string;
   checked_at: string;
 }
@@ -44,11 +50,17 @@ export interface Campus {
 export interface CampusSearchResponse {
   query: string;
   candidates: Campus[];
+  /** How many matched. The list holds only the likeliest. */
+  total: number;
 }
 
 export interface SearchPreferences {
   campus_id: string;
+  /** What one person can pay. */
   max_monthly_budget_cents: number;
+  roommates: number;
+  bedroom: BedroomChoice;
+  area: string | null;
   max_commute_minutes: number;
   travel_mode: TravelMode;
   housing_type: HousingTypeFilter;
@@ -126,6 +138,12 @@ export interface BudgetBreakdown {
   known_recurring_cost_cents: number;
   /** Rent, mandatory fees and utilities, where known. */
   total_known_monthly_cents: number;
+  /** How many people the costs above were divided between. 1 when they weren't. */
+  split_between: number;
+  /** The known cost before dividing: the entire home's, or the room's. */
+  unsplit_cost_cents: number;
+  /** There are roommates, but the source doesn't say if the rent is for a room or the home. */
+  split_unclear: boolean;
   unknown_recurring_items: ("mandatory_fees" | "utilities")[];
   one_time_costs_cents: number | null;
   status: "complete" | "partial";
@@ -179,11 +197,17 @@ export type SearchEvent =
   | { type: "choose_campus"; message: string; candidates: Campus[] }
   | { type: "error"; code: string; message: string };
 
-export interface DescribedPreferences {
-  method: "rules" | "ai";
-  /** More than one means the user has to choose. */
-  campuses: Campus[];
+export type AssistantTopic = "campus" | "budget" | "roommates" | "commute" | "mode" | "confirm";
+
+/** What the student has said so far. null means they haven't. */
+export interface StatedSettings {
+  campus_id: string | null;
   max_monthly_budget_cents: number | null;
+  /** For everyone together, until we know how many people that is. */
+  group_budget_cents: number | null;
+  roommates: number | null;
+  bedroom: BedroomChoice | null;
+  area: string | null;
   max_commute_minutes: number | null;
   travel_mode: TravelMode | null;
   housing_type: HousingTypeFilter | null;
@@ -191,7 +215,20 @@ export interface DescribedPreferences {
   min_bedrooms: number | null;
   budget_basis: BudgetBasis | null;
   priority: Priority | null;
-  unclear: string[];
+}
+
+export interface AssistantReply {
+  settings: StatedSettings;
+  campus: Campus | null;
+  /** Several campuses fit. The student has to choose. */
+  campus_choices: Campus[];
+  reply: string;
+  summary: string[];
+  ask: AssistantTopic | null;
+  options: string[];
+  action: "ask" | "confirm" | "search" | "compare" | "explain" | "none";
+  sort: "cost" | "commute" | null;
+  compare: number | null;
 }
 
 export interface SearchResponse {

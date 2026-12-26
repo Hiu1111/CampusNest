@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { useCampusSearch } from "../hooks/useCampusSearch";
+import { campusLabel } from "../lib/format";
 import type { Campus } from "../types/api";
 
 interface Props {
@@ -80,8 +81,10 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
   else if (search.status === "error") hint = `${search.message} Edit the name to try again.`;
   else if (search.status === "ready") {
     if (candidates.length === 0)
-      hint = `No supported campus matches “${query.trim()}”. The pilot covers NYU, Northeastern and UConn.`;
+      hint = `No campus matches “${query.trim()}”. Try the school’s full name or its city. We list U.S. colleges that grant degrees.`;
     else if (candidates.length === 1) hint = "1 campus matches. Select it to confirm.";
+    else if (search.total > candidates.length)
+      hint = `${search.total.toLocaleString("en-US")} campuses match, and the list shows the likeliest ${candidates.length}. Add the city or campus to narrow it.`;
     else hint = `${candidates.length} campuses match. Choose the one you’ll attend.`;
   }
 
@@ -162,9 +165,10 @@ export function CampusPicker({ selected, restoring, onSelect, error, inputRef }:
 function CampusText({ campus }: { campus: Campus }) {
   return (
     <span className="block">
-      <span className="block font-semibold leading-snug">{campus.campus_name}</span>
+      <span className="block font-semibold leading-snug">{campusLabel(campus)}</span>
       <span className="block text-sm leading-snug text-muted">
-        {campus.university_name} · {campus.city}, {campus.state}
+        {campus.address && `${campus.address}, `}
+        {campus.city}, {campus.state}
       </span>
     </span>
   );

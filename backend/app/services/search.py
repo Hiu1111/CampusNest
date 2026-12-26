@@ -1,5 +1,6 @@
 """Deterministic search: fetch, deduplicate, filter, explain."""
 
+import re
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -13,6 +14,7 @@ from app.models.schemas import (
     ExclusionReason,
     Listing,
     ReasonCode,
+    PreferenceFields,
     SearchPreferences,
     SearchResponse,
     SearchResult,
@@ -41,7 +43,13 @@ def is_stale(listing: Listing, now: datetime) -> bool:
     )
 
 
-def calculate_budget(listing: Listing, basis: BudgetBasis) -> BudgetBreakdown:
+def share(cents: int, people: int) -> int:
+    """One person's part, rounded up so it never looks cheaper than it is."""
+    return -(-cents // people)
+
+
+def calculate_budget(listing: Listing, basis: BudgetBasis, people: int = 1) -> BudgetBreakdown:
+    """What one of `people` would pay each month. Only a whole home's costs are split."""
     fees, utilities = listing.mandatory_monthly_fees_cents, listing.utilities_cents
     unknown: list[Literal["mandatory_fees", "utilities"]] = []
     if fees is None:
@@ -55,14 +63,41 @@ def calculate_budget(listing: Listing, basis: BudgetBasis) -> BudgetBreakdown:
         "rent_and_fees": rent + (fees or 0),
         "with_utilities": total,
     }
+    split = people if listing.rent_scope == "whole_unit" else 1
     return BudgetBreakdown(
         basis=basis,
-        known_recurring_cost_cents=counted[basis],
-        total_known_monthly_cents=total,
+        known_recurring_cost_cents=share(counted[basis], split),
+        total_known_monthly_cents=share(total, split),
+        split_between=split,
+        unsplit_cost_cents=counted[basis],
+        split_unclear=people > 1 and listing.rent_scope == "unknown",
         unknown_recurring_items=unknown,
         one_time_costs_cents=listing.one_time_fees_cents,
         status="partial" if unknown else "complete",
     )
+
+
+def bedrooms_needed(prefs: PreferenceFields) -> int:
+    """For the whole group, in a home they rent together."""
+    people = prefs.roommates + 1
+    return people if prefs.bedroom == "own" else share(people, 2)
+
+
+# Places the listings call something else.
+AREA_NAMES = {"manhattan": "new york", "nyc": "new york", "new york city": "new york"}
+
+
+def in_area(listing: Listing, area: str) -> bool:
+    """Whether the address names this town or neighborhood. A street named after it doesn't count."""
+    parts = listing.address_or_area.split(",")
+    if len(parts) > 1 and re.match(r"\s*\d", parts[0]):
+        parts = parts[1:]
+
+    def plain(text: str) -> str:
+        return " ".join(re.findall(r"[a-z0-9]+", text.lower().replace("'", "").replace("’", "")))
+
+    wanted = plain(area)
+    return f" {AREA_NAMES.get(wanted, wanted)} " in f" {plain(' '.join(parts))} "
 
 
 def exclusion_reason(
@@ -73,13 +108,29 @@ def exclusion_reason(
         return "unavailable"
     if prefs.housing_type not in ("any", listing.housing_type):
         return "housing_type"
+    if prefs.area and not in_area(listing, prefs.area):
+        return "area"
+    if (
+        prefs.roommates
+        and listing.rent_scope == "whole_unit"
+        and listing.bedrooms is not None
+        # A studio is one room to sleep in.
+        and max(listing.bedrooms, 1) < bedrooms_needed(prefs)
+    ):
+        return "bedrooms"
     if (
         prefs.min_bedrooms is not None
+        # A room rented on its own doesn't have to be the size of the home the group wants.
+        and not (prefs.roommates and listing.rent_scope == "per_person")
         and listing.bedrooms is not None
         and listing.bedrooms < prefs.min_bedrooms
     ):
         return "bedrooms"
-    if budget.known_recurring_cost_cents > prefs.max_monthly_budget_cents:
+    cost = budget.known_recurring_cost_cents
+    if budget.split_unclear:
+        # It may be the whole home's rent, so only a share that is too high rules it out.
+        cost = share(cost, prefs.roommates + 1)
+    if cost > prefs.max_monthly_budget_cents:
         return "over_budget"
     if prefs.move_in_date and listing.available_from and (
         listing.available_from > prefs.move_in_date
@@ -88,7 +139,7 @@ def exclusion_reason(
     return None
 
 
-def _money(cents: int) -> str:
+def money(cents: int) -> str:
     return f"${cents / 100:,.0f}" if cents % 100 == 0 else f"${cents / 100:,.2f}"
 
 
@@ -113,16 +164,25 @@ def build_result(
         unknown.append("utilities_unknown")
         gaps.append("what utilities cost")
     left = prefs.max_monthly_budget_cents - budget.known_recurring_cost_cents
-    if unknown and not rent_only:
+    known = "known costs leave"
+    if budget.split_between > 1:
+        known = "your share of known costs leaves"
+        counted = f"your share of {counted}"
+        rent_only = True  # "your share ... comes", not "come"
+    if left < 0:
+        pass  # only when the split is unclear, which is said below
+    elif unknown and budget.basis != "rent_only":
         fits.append(
-            f"known costs leave {_money(left)} of your budget"
+            f"{known} {money(left)} of your budget"
             if left
+            else f"{known.rsplit(' ', 1)[0]} already takes up your full budget"
+            if budget.split_between > 1
             else "known costs already use your full budget"
         )
     else:
         met.append("within_budget")
         fits.append(
-            f"{counted} {'comes' if rent_only else 'come'} in {_money(left)} under your budget"
+            f"{counted} {'comes' if rent_only else 'come'} in {money(left)} under your budget"
             if left
             else f"{counted} {'uses' if rent_only else 'use'} exactly your full budget"
         )
@@ -146,7 +206,8 @@ def build_result(
             met.append("available_by_move_in")
             fits.append("it is available by your move-in date")
 
-    if prefs.min_bedrooms is not None and listing.bedrooms is None:
+    needs_bedrooms = prefs.min_bedrooms is not None or budget.split_between > 1
+    if needs_bedrooms and listing.bedrooms is None:
         unknown.append("bedrooms_unknown")
         gaps.append("how many bedrooms it has")
 
@@ -288,7 +349,8 @@ def run_search(
     now = datetime.now(UTC)
     found = provider.listings_for_campus(campus)
     candidates = deduplicate(found.listings)
-    budgets = {x.id: calculate_budget(x, prefs.budget_basis) for x in candidates}
+    people = prefs.roommates + 1
+    budgets = {x.id: calculate_budget(x, prefs.budget_basis, people) for x in candidates}
     # Cheap checks first, so routes are only looked up for homes still in the running.
     remaining = shortlist(candidates, budgets, campus, prefs)
     travel = provider.get_commutes(remaining, campus, prefs.travel_mode)

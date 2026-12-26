@@ -59,6 +59,8 @@ class TransportationOutput(BaseModel):
 
 class BudgetInput(BaseModel):
     basis: BudgetBasis
+    # Everyone sharing a whole home, the student included.
+    people: int = 1
     candidates: list[Listing]
 
 

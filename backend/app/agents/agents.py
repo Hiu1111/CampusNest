@@ -62,7 +62,10 @@ def transportation_agent(
     homes are worth one of the few lookups. Same function, so the two can't disagree.
     """
     budgets = {
-        x.id: calculate_budget(x, task.preferences.budget_basis) for x in task.candidates
+        x.id: calculate_budget(
+            x, task.preferences.budget_basis, task.preferences.roommates + 1
+        )
+        for x in task.candidates
     }
     homes = shortlist(task.candidates, budgets, task.campus, task.preferences)
     if not homes:
@@ -114,7 +117,7 @@ def commutes_unavailable(task: TransportationInput, code: str) -> Transportation
 def budget_agent(task: BudgetInput) -> BudgetOutput:
     """Adds up known monthly costs and lists the ones nobody told us."""
     return BudgetOutput(
-        budgets={x.id: calculate_budget(x, task.basis) for x in task.candidates}
+        budgets={x.id: calculate_budget(x, task.basis, task.people) for x in task.candidates}
     )
 
 

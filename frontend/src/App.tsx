@@ -57,7 +57,7 @@ export function App() {
         <Suspense fallback={<p role="status" className="page">Loading…</p>}>
         <Routes>
           <Route path="/" element={<SearchPage mode={mode} aiEnabled={health?.ai_enabled ?? null} />} />
-          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results" element={<ResultsPage aiEnabled={health?.ai_enabled ?? null} />} />
           <Route path="/import" element={<ImportPage mode={mode} />} />
           <Route path="/saved" element={<SavedPage mode={mode} />} />
           <Route path="/credits" element={<CreditsPage />} />

@@ -1,19 +1,25 @@
 {
-  "measured_at": "2026-12-26T03:37:20+00:00",
+  "measured_at": "2026-12-26T18:43:52+00:00",
   "machine": "Darwin arm64",
   "python": "3.12.7",
   "accuracy": {
-    "searches": 25,
+    "searches": 30,
     "campus_checks": 2,
     "campus_checks_correct": 2,
-    "baseline_correct": 25,
-    "workflow_correct": 25,
-    "identical": 25,
-    "homes": 58,
+    "baseline_correct": 30,
+    "workflow_correct": 30,
+    "identical": 30,
+    "homes": 73,
     "explanations_valid": {
-      "baseline": 58,
-      "workflow": 58
+      "baseline": 73,
+      "workflow": 73
     }
+  },
+  "conversation": {
+    "phrases": 106,
+    "phrases_correct": 106,
+    "held_out": 32,
+    "held_out_correct": 32
   },
   "large": {
     "searches": 36,
@@ -30,46 +36,46 @@
       "condition": "Demo, 8 homes",
       "runs": 200,
       "baseline_ms": {
-        "median": 0.1,
-        "p95": 0.12
+        "median": 0.11,
+        "p95": 0.13
       },
       "workflow_ms": {
-        "median": 1.69,
-        "p95": 1.97
+        "median": 1.7,
+        "p95": 2.01
       },
       "added_ms": 1.59,
-      "budget_agent_ms": 0.22,
-      "first_progress_ms": 0.4
+      "budget_agent_ms": 0.25,
+      "first_progress_ms": 0.49
     },
     {
       "condition": "500 homes, all saved",
       "runs": 60,
       "baseline_ms": {
-        "median": 14.89,
-        "p95": 39.06
+        "median": 15.36,
+        "p95": 53.96
       },
       "workflow_ms": {
-        "median": 17.3,
-        "p95": 49.28
+        "median": 17.95,
+        "p95": 48.81
       },
-      "added_ms": 2.41,
-      "budget_agent_ms": 2.12,
-      "first_progress_ms": 0.43
+      "added_ms": 2.59,
+      "budget_agent_ms": 2.5,
+      "first_progress_ms": 0.44
     },
     {
       "condition": "500 homes, nothing saved, simulated 200 ms listing and 500 ms routing",
       "runs": 12,
       "baseline_ms": {
-        "median": 776.93,
-        "p95": 780.98
+        "median": 780.52,
+        "p95": 858.93
       },
       "workflow_ms": {
-        "median": 787.29,
-        "p95": 833.68
+        "median": 787.13,
+        "p95": 839.44
       },
-      "added_ms": 10.35,
-      "budget_agent_ms": 1.83,
-      "first_progress_ms": 1.37
+      "added_ms": 6.61,
+      "budget_agent_ms": 2.32,
+      "first_progress_ms": 1.4
     }
   ],
   "failures": [
@@ -106,7 +112,7 @@
     {
       "failure": "Travel times take 2 s, with the agent’s limit set to 0.5 s",
       "baseline": "Full result, 20 scored, after 2.0 s",
-      "workflow": "Usable: 472 homes listed, 0 scored, problem reported, after 0.5 s"
+      "workflow": "Usable: 472 homes listed, 0 scored, problem reported, after 0.6 s"
     },
     {
       "failure": "Cost calculation fails once",

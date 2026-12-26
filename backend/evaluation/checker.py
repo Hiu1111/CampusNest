@@ -19,6 +19,9 @@ DEFAULTS = {
     "move_in_date": None,
     "min_bedrooms": None,
     "budget_basis": "rent_and_fees",
+    "roommates": 0,
+    "bedroom": "own",
+    "area": None,
 }
 
 
@@ -39,10 +42,16 @@ def expected_demo(search: dict[str, Any]) -> dict[str, list[str]]:
             cost += fees or 0
         if want["budget_basis"] == "with_utilities":
             cost += utilities or 0
+        people, whole = want["roommates"] + 1, row["rent_scope"] == "whole_unit"
+        sleeps = max(1, row["bedrooms"]) * (1 if want["bedroom"] == "own" else 2)
+        if whole:
+            cost /= people
         starts, needed = row["available_from"], want["move_in_date"]
         if (
             want["housing_type"] not in ("any", row["housing_type"])
             or (want["min_bedrooms"] or 0) > row["bedrooms"]
+            or (whole and people > 1 and sleeps < people)
+            or (want["area"] or "").lower() not in row["address_or_area"].lower()
             or cost > want["max_monthly_budget_cents"]
             or (needed and starts and starts > needed)
             or (minutes is not None and minutes > want["max_commute_minutes"])

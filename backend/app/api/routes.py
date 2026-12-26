@@ -11,6 +11,9 @@ from pydantic_core import to_json
 from app.agents.workflow import SearchOutcome, Services, run_agent_search, search_events
 from app.config import get_settings
 from app.models.schemas import (
+    AssistantReply,
+    AssistantRequest,
+    Campus,
     CampusSearchResponse,
     DescribedPreferences,
     DescribeRequest,
@@ -25,6 +28,7 @@ from app.models.schemas import (
 from app.repositories.campuses import CampusProvider, CatalogCampusProvider
 from app.services.ai import get_ai
 from app.services.ai_notes import NoteWriter, get_note_writer
+from app.services.assistant import respond
 from app.services.described import read_description
 from app.services.importer import MAX_BYTES, ImportRejected, import_listings
 from app.services.providers import get_listing_provider, get_repository
@@ -50,6 +54,9 @@ def get_services(
 
 Agents = Annotated[Services, Depends(get_services)]
 
+# A search such as "university" matches thousands.
+MOST_CAMPUSES = 20
+
 CAMPUS_NOT_FOUND = "That campus is not in the catalog. Choose one from the list."
 CAMPUS_AMBIGUOUS = "More than one campus matches. Choose one."
 SEARCH_FAILED = "We couldn’t finish this search."
@@ -68,13 +75,28 @@ def health() -> Health:
 def campuses(
     provider: Campuses, q: str = Query(default="", max_length=100)
 ) -> CampusSearchResponse:
-    return CampusSearchResponse(query=q, candidates=provider.find(q))
+    found = provider.find(q)
+    return CampusSearchResponse(query=q, candidates=found[:MOST_CAMPUSES], total=len(found))
+
+
+@router.get("/api/campuses/{campus_id}")
+def campus(campus_id: str, provider: Campuses) -> Campus:
+    found = provider.get(campus_id)
+    if found is None:
+        raise HTTPException(404, CAMPUS_NOT_FOUND)
+    return found
 
 
 @router.post("/api/preferences/describe")
 def describe(request: DescribeRequest) -> DescribedPreferences:
     """Settings read from a sentence, for the user to check. Never starts a search."""
     return read_description(request.text, get_ai(), date.today())
+
+
+@router.post("/api/assistant")
+def assistant(request: AssistantRequest, campuses: Campuses) -> AssistantReply:
+    """Reads one message into search settings. Never searches, and stores nothing."""
+    return respond(request, campuses, get_ai(), date.today())
 
 
 @router.post("/api/search")
@@ -85,7 +107,7 @@ def search(request: SearchRequest, services: Agents) -> SearchResponse:
     if outcome.status == "campus_not_found":
         raise HTTPException(404, CAMPUS_NOT_FOUND)
     if outcome.status == "campus_ambiguous":
-        choices = [c.model_dump(mode="json") for c in outcome.campus_choices]
+        choices = [c.model_dump(mode="json") for c in outcome.campus_choices[:MOST_CAMPUSES]]
         raise HTTPException(409, {"message": CAMPUS_AMBIGUOUS, "candidates": choices})
     raise HTTPException(500, SEARCH_FAILED)
 
@@ -131,7 +153,7 @@ def _last_line(outcome: SearchOutcome) -> dict[str, Any]:
         return {
             "type": "choose_campus",
             "message": CAMPUS_AMBIGUOUS,
-            "candidates": outcome.campus_choices,
+            "candidates": outcome.campus_choices[:MOST_CAMPUSES],
         }
     missing = outcome.status == "campus_not_found"
     return {

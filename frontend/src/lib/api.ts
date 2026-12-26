@@ -1,7 +1,9 @@
 import type {
   AgentRun,
+  AssistantReply,
+  AssistantTopic,
+  Campus,
   CampusSearchResponse,
-  DescribedPreferences,
   Health,
   ImportResult,
   ImportRowError,
@@ -9,6 +11,7 @@ import type {
   SearchEvent,
   SearchPreferences,
   SearchResponse,
+  StatedSettings,
 } from "../types/api";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -70,6 +73,9 @@ function check(response: Response) {
 export const fetchCampuses = (query: string, signal: AbortSignal) =>
   request<CampusSearchResponse>(`/api/campuses?q=${encodeURIComponent(query)}`, {}, signal);
 
+export const fetchCampus = (id: string, signal: AbortSignal) =>
+  request<Campus>(`/api/campuses/${encodeURIComponent(id)}`, {}, signal);
+
 const postJson = (body: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -109,8 +115,17 @@ export async function runSearch(
   throw new ApiError("We lost the connection during this search.");
 }
 
-export const describeSearch = (text: string, signal: AbortSignal) =>
-  request<DescribedPreferences>("/api/preferences/describe", postJson({ text }), signal);
+export interface AssistantTurn {
+  text: string;
+  settings: StatedSettings;
+  asked: AssistantTopic | null;
+  /** Whether results are already on screen. */
+  searched: boolean;
+}
+
+/** Reads one message into search settings. It never searches. */
+export const askAssistant = (turn: AssistantTurn, signal: AbortSignal) =>
+  request<AssistantReply>("/api/assistant", postJson(turn), signal);
 
 /** Current details of saved homes. Any that are missing are gone from our listings. */
 export const lookupListings = (ids: string[], signal: AbortSignal) =>

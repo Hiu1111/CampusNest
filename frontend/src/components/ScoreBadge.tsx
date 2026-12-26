@@ -26,10 +26,10 @@ export function ScoreDetails({ result }: { result: SearchResult }) {
     { label: "Commute", value: b.commute, weight: b.commute_weight, what: "of your time limit left over" },
   ];
   return (
-    <section className="mt-5">
-      <h4 className="font-semibold">
+    <section className="mt-7">
+      <h3 className="font-bold">
         How the {result.match_status === "provisional" ? "provisional" : "match"} score adds up
-      </h4>
+      </h3>
       <ul className="mt-2 grid gap-2">
         {parts.map((p) => (
           <li key={p.label} className="text-sm">

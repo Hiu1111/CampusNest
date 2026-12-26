@@ -9,7 +9,7 @@
   {"name": "rent only", "search": {"campus_id": "nyu-tandon", "budget_basis": "rent_only", "max_monthly_budget_cents": 175000}, "expect": {"matches": ["demo-01", "demo-02", "demo-06"], "provisional": ["demo-07"], "incomplete": []}},
   {"name": "utilities counted, some unknown", "search": {"campus_id": "nyu-tandon", "budget_basis": "with_utilities", "max_monthly_budget_cents": 190000}, "expect": {"matches": ["demo-01", "demo-08"], "provisional": ["demo-02", "demo-07"], "incomplete": []}},
   {"name": "move-in date", "search": {"campus_id": "nyu-tandon", "move_in_date": "2027-01-10"}, "expect": {"matches": ["demo-02", "demo-08"], "provisional": [], "incomplete": []}},
-  {"name": "two bedrooms", "search": {"campus_id": "nyu-tandon", "min_bedrooms": 2, "max_monthly_budget_cents": 500000}, "expect": {"matches": ["demo-09"], "provisional": [], "incomplete": []}},
+  {"name": "two bedrooms", "search": {"campus_id": "nyu-tandon", "min_bedrooms": 2, "max_monthly_budget_cents": 500000}, "expect": {"matches": ["demo-09", "demo-21"], "provisional": [], "incomplete": []}},
   {"name": "nothing fits the budget", "search": {"campus_id": "nyu-tandon", "max_monthly_budget_cents": 10000}, "expect": {"matches": [], "provisional": [], "incomplete": []}},
   {"name": "private rooms, Washington Square", "search": {"campus_id": "nyu-washington-square", "housing_type": "private_room"}, "expect": {"matches": ["demo-01", "demo-08"], "provisional": [], "incomplete": []}},
   {"name": "shared, long commute, Washington Square", "search": {"campus_id": "nyu-washington-square", "housing_type": "shared_apartment", "max_commute_minutes": 40, "max_monthly_budget_cents": 450000}, "expect": {"matches": ["demo-05", "demo-09"], "provisional": [], "incomplete": []}},
@@ -25,5 +25,10 @@
   {"name": "no listings, Stamford", "search": {"campus_id": "uconn-stamford"}, "expect": {"matches": [], "provisional": [], "incomplete": []}},
   {"name": "campus by name", "search": {"campus_query": "NYU Tandon"}, "expect": {"matches": ["demo-01", "demo-02", "demo-08"], "provisional": ["demo-07"], "incomplete": []}},
   {"name": "ambiguous campus", "search": {"campus_query": "NYU"}, "expect": {"status": "campus_ambiguous", "campuses": ["nyu-tandon", "nyu-washington-square"]}},
-  {"name": "unknown campus", "search": {"campus_query": "Hogwarts"}, "expect": {"status": "campus_not_found", "campuses": []}}
+  {"name": "unknown campus", "search": {"campus_query": "Hogwarts"}, "expect": {"status": "campus_not_found", "campuses": []}},
+  {"name": "two roommates, own bedrooms", "search": {"campus_id": "nyu-tandon", "max_monthly_budget_cents": 150000, "roommates": 2}, "expect": {"matches": ["demo-01", "demo-21"], "provisional": ["demo-07"], "incomplete": []}},
+  {"name": "two roommates sharing bedrooms", "search": {"campus_id": "nyu-tandon", "max_monthly_budget_cents": 150000, "roommates": 2, "bedroom": "shared"}, "expect": {"matches": ["demo-01", "demo-09", "demo-21"], "provisional": ["demo-07"], "incomplete": []}},
+  {"name": "only in Brooklyn", "search": {"campus_id": "nyu-tandon", "area": "Brooklyn"}, "expect": {"matches": ["demo-01", "demo-02"], "provisional": ["demo-07"], "incomplete": []}},
+  {"name": "UC San Diego with two roommates", "search": {"campus_id": "ipeds-110680", "max_monthly_budget_cents": 160000, "roommates": 2, "max_commute_minutes": 40}, "expect": {"matches": ["demo-25", "demo-26"], "provisional": [], "incomplete": []}},
+  {"name": "USC alone", "search": {"campus_id": "ipeds-123961", "max_monthly_budget_cents": 180000}, "expect": {"matches": ["demo-28", "demo-30"], "provisional": [], "incomplete": []}}
 ]

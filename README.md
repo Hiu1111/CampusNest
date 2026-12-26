@@ -13,9 +13,12 @@ visit can take about a minute to start.
 *All screenshots show demo mode. Every home, price and commute time in them is fictional. The photos show real
 campuses and neighborhoods, never a home for rent. A home without its own photo gets a small map instead.*
 
-- **Search 7 campuses** of NYU, Northeastern and UConn by budget, commute, travel mode and housing type.
+- **Find any U.S. campus** that grants degrees, about 4,000 of them. If a name fits several, you choose.
+- **Share the rent:** set your own budget and roommates. Whole homes are split evenly, always with the full price shown.
+- **Ask in plain words:** "NYU Tandon, $1,500, two roommates, 30 minutes by subway", then "only in Brooklyn" or "compare the best three". It follows rules, not AI.
 - **See the real cost:** rent, required fees and utilities added up, with unknown costs named instead of guessed.
 - **Understand the ranking:** a match score with visible arithmetic, a map, and a side-by-side comparison.
+- **Look further:** links that open the same search on Roomies, Apartments.com, Google and your school's own site, kept apart from our results.
 - **Save homes and return to recent searches.** No account: both stay in your browser.
 - **Watch the search run:** five rule-based agents report what they are doing as they work.
 
@@ -24,7 +27,7 @@ launch is in the [launch checklist](docs/launch-checklist.md).
 
 | Mode | What it shows | Needs |
 |---|---|---|
-| **Demo** (default) | 20 fictional listings, labeled everywhere | Nothing |
+| **Demo** (default) | 30 fictional listings near 7 campuses, labeled everywhere | Nothing |
 | **RentCast** | Real active listings from [RentCast](https://www.rentcast.io/api) | Your own free key |
 | **Imported** | Listings from a CSV or JSON file you're authorized to use | The file |
 
@@ -125,17 +128,24 @@ real listings or a deployed server. [Full report](docs/evaluation.md).
 
 | | Plain pipeline | Agent workflow |
 |---|---|---|
-| Demo searches with every home in the right group | 25 of 25 | 25 of 25 |
+| Demo searches with every home in the right group | 30 of 30 | 30 of 30 |
 | Homes wrongly shown or left out, 36 searches of 500 simulated homes | 0 | 0 |
-| Explanations with only correct figures | 58 of 58 | 58 of 58 |
-| Median time, 500 homes already saved | 14.9 ms | 17.3 ms |
-| Median time, simulated service delays | 777 ms | 787 ms |
+| Explanations with only correct figures | 73 of 73 | 73 of 73 |
+| Median time, 500 homes already saved | 15.4 ms | 18.0 ms |
+| Median time, simulated service delays | 781 ms | 787 ms |
 | Unexpected code errors, 4 kinds | 4 crashes | 0 crashes |
 
 The agents don't make searches faster or more accurate. They add a few milliseconds, and in return the
 student sees progress and most failures still give a usable answer or a clear message.
 
+The conversation read 21 of 32 new phrases correctly on the first try. After fixes it reads all 138 test
+phrases, but one person wrote them all, so expect it to miss some of what real students type.
+
 ## Screenshots
+
+![A described search: the campus, budget, roommates and commute it understood, waiting for a yes](docs/screenshots/conversation.png)
+
+![One home's details, with the whole home's costs beside one person's share](docs/screenshots/details.png)
 
 ![Browsing campuses by photo](docs/screenshots/campuses.png)
 
@@ -274,8 +284,13 @@ a [Dockerfile](backend/Dockerfile) and a [Render blueprint](render.yaml), with a
 - Listings come from one source at a time and can be out of date. Nothing is verified: confirm everything with
   the lister.
 - RentCast never gives required fees, so its homes can't be confirmed as full fits.
-- Commute times are estimates. Driving ignores traffic, and the Connecticut campuses have no local bus schedules.
-- Seven campuses only. To add one, add a row to `backend/app/fixtures/campuses.json`.
+- Commute times are estimates and driving ignores traffic. Bus schedules are known to be missing in Connecticut and nine
+  other states, and unchecked near most campuses.
+- A campus is one point on the map. Most schools list only a main campus; 10 second campuses were added by hand. To add
+  one, add a row to `backend/app/fixtures/more_campuses.json`.
+- Splitting rent assumes equal shares. Nothing checks how many people a lease allows.
+- Search links to other sites can break or show nothing for a small town. We don't check them.
+- In live mode each new campus costs one of about 40 RentCast requests a month, so only so many campuses fit.
 
 ## Troubleshooting
 
@@ -289,7 +304,8 @@ a [Dockerfile](backend/Dockerfile) and a [Render blueprint](render.yaml), with a
 
 ## Credits and license
 
-Campus coordinates, demo neighborhood centers and map © OpenStreetMap contributors,
+Most campus names, addresses and coordinates are from the U.S. Department of Education's
+[IPEDS](https://nces.ed.gov/ipeds/) 2024 directory. Other campus coordinates, demo neighborhood centers and map © OpenStreetMap contributors,
 [ODbL](https://www.openstreetmap.org/copyright). Commute times, when on, from
 [Transitous and its sources](https://transitous.org/sources/). Maps by [Leaflet](https://leafletjs.com).
 

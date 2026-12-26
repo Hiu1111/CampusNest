@@ -30,7 +30,9 @@ export function todayIso(now = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export const campusLabel = (c: Campus) => `${c.university_name}, ${c.campus_name}`;
+/** The federal list names schools, not campuses, so for those the school's name is enough. */
+export const campusLabel = (c: Campus) =>
+  c.id.startsWith("ipeds-") ? c.university_name : `${c.university_name}, ${c.campus_name}`;
 
 export const HOUSING_LABEL: Record<HousingType, string> = {
   private_room: "Private room",
@@ -54,6 +56,18 @@ export const BASIS_COST: Record<BudgetBasis, string> = {
   rent_and_fees: "Rent plus required fees",
   with_utilities: "Rent, required fees and utilities",
 };
+
+/** "Your share of rent plus required fees" when a whole home is split. */
+export function costLabel(l: Listing, b: BudgetBreakdown): string {
+  if (b.split_between > 1) return `Your share of ${lowerFirst(BASIS_COST[b.basis])}`;
+  return `${BASIS_COST[b.basis]}, for ${RENT_COVERS[l.rent_scope]}`;
+}
+
+/** The home's own price beside a share of it. Empty when nothing was split. */
+export const splitNote = (b: BudgetBreakdown) =>
+  b.split_between > 1 ? `Whole home ${money(b.unsplit_cost_cents)}, split ${b.split_between} ways` : "";
+
+export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Costs the source didn't state, such as "Fees and utilities". Empty when all are known. */
 export function unverifiedCosts({ unknown_recurring_items: items }: BudgetBreakdown): string {

@@ -2,7 +2,7 @@
 
 | Source | State |
 |---|---|
-| Demo | Working. 20 fictional rows, always labeled |
+| Demo | Working. 30 fictional rows, always labeled |
 | Imported CSV/JSON | Working. For listings the owner is authorized to use |
 | RentCast | Working, tested live. Needs a key and `LISTING_MODE=rentcast` |
 
@@ -97,6 +97,26 @@ missing information", cheapest first.
 campuses reached RentCast's 500, so more homes exist. All 10 Tandon homes at $1,800 or less look like
 single rooms. Only 5 Storrs homes are within 2 miles of campus.
 
+## Links to searches on other sites
+
+"Find more listings" only builds an address and opens it in a new tab. Nothing is fetched, copied or counted as a
+result. Terms read 2026-12-26; this is a reading, not legal advice.
+
+| Site | What we do | Why |
+|---|---|---|
+| [Roomies](https://www.roomies.com) | City search with the student's budget | No rule against links found. The `maximum-rent` filter was seen working, and cities from New York to Storrs opened |
+| [Apartments.com](https://www.apartments.com) | City page only, no filters | Its terms allow links to its own pages without added parameters. The page says which budget to set |
+| Google | Search for apartments near the campus, with bedrooms and price | Plain search link |
+| The school's own site | Google search limited to its web address, for off-campus housing | Housing pages have no shared address pattern, and many need a student login |
+| Zillow | **Left out** | Its terms (updated 2025-10-28) allow links only from sites run by real estate or lending professionals |
+
+Roomies gets one person's budget. Apartment searches get the group's. A city page may be empty or missing in a small
+town, and any site can change its addresses.
+
+**Address search.** RentCast gives no link to the original listing. For a home with an exact street address and no
+link, the details offer a Google search for that address, and say the results may be old or for another unit. Demo homes
+never get one, because their addresses don't exist.
+
 ## Commute times
 
 | Service | Access | Transit | Verdict |
@@ -139,6 +159,9 @@ fit on rent and commute, among the 20 addresses each search looks up.
 
 - **Connecticut:** Transitous has only trains and long-distance coaches there. The page says so, and a
   long or missing transit trip never rules a home out (`local_transit_data` in `campuses.json`).
+- **Other states:** Transitous's list of sources has no local transit for AL, AK, ID, MS, NE, ND, OK, SC and SD either,
+  so those are marked the same way. Everywhere else is unchecked: a trip over the limit is shown as unknown,
+  because a missing bus might be faster.
 - **Checked against itself:** for 8 homes in New York, Boston and Oakland, full itineraries used real named
   services. Our figure was 2 to 12 minutes above the quickest itinerary, apparently because it runs until
   9:00, including any wait after arriving. No second routing service was used to confirm the times.

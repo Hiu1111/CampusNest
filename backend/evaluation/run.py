@@ -43,6 +43,7 @@ from app.services.providers.base import ListingProvider
 from app.services.providers.demo import DemoProvider
 from evaluation.checker import explanation_problems
 from evaluation.mocks import CAMPUSES, World, seconds_to_campus
+from evaluation.phrases import HELD_OUT, PHRASES, misses
 
 HERE = Path(__file__).resolve().parent
 SCENARIOS: list[dict[str, Any]] = json.loads((HERE / "scenarios.json").read_text())
@@ -345,8 +346,17 @@ def failures(folder: Path) -> list[dict[str, str]]:
     return rows
 
 
+def conversation() -> dict[str, int]:
+    return {
+        "phrases": len(PHRASES),
+        "phrases_correct": len(PHRASES) - len(misses(PHRASES)),
+        "held_out": len(HELD_OUT),
+        "held_out_correct": len(HELD_OUT) - len(misses(HELD_OUT)),
+    }
+
+
 def report(data: dict[str, Any]) -> str:
-    a, b = data["accuracy"], data["large"]
+    a, b, c = data["accuracy"], data["large"], data["conversation"]
     speed_rows = "\n".join(
         f"| {r['condition']} | {r['runs']} | {r['baseline_ms']['median']} / "
         f"{r['baseline_ms']['p95']} | {r['workflow_ms']['median']} / {r['workflow_ms']['p95']} | "
@@ -388,6 +398,13 @@ workflow is not more accurate, and wasn't meant to be.
 The {2 * b["searches"]} simulated searches, both ways, used {b["listing_requests"]} listing request and {b["routing_requests"]} travel time requests in
 all. The rest came from saved results.
 
+## Conversation
+
+{c["phrases"]} phrases a student might type, each checked for the campus, settings and next step the assistant
+should give: **{c["phrases_correct"]} read correctly now**. A second set of {c["held_out"]}, written after the rules and first tried
+without changes, scored **21 of 32**. That first try is the better guess for new wording. The rules were then
+improved with it, and it scores {c["held_out_correct"]} of {c["held_out"]} now. One person wrote every phrase, so real students will do worse.
+
 ## Time
 
 Milliseconds, median / 95th percentile.
@@ -427,6 +444,7 @@ def main() -> None:
             "machine": f"{platform.system()} {platform.machine()}",
             "python": platform.python_version(),
             "accuracy": accuracy(),
+            "conversation": conversation(),
             "large": big_accuracy(parts["large"]),
             "speed": speed(parts["speed"]),
             "failures": failures(parts["failures"]),

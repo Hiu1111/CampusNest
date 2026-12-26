@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { ComparisonTable, Small, type Column, type Group } from "../components/ComparisonTable";
 import { SpotMap } from "../components/ListingImage";
 import { LimitLine, PageHeading, SourceLabel } from "../components/ui";
 import { lookupListings } from "../lib/api";
@@ -18,6 +19,9 @@ export function SavedPage({ mode }: { mode: SourceKind | null }) {
   const homes = useStore(savedHomes);
   const [check, setCheck] = useState<Check>({ status: "checking" });
   const [confirming, setConfirming] = useState(false);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [comparing, setComparing] = useState(false);
+  const picked = pickedIds.flatMap((id) => homes.find((h) => h.id === id) ?? []);
   const heading = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,6 +73,11 @@ export function SavedPage({ mode }: { mode: SourceKind | null }) {
                   home={home}
                   mode={mode}
                   check={check}
+                  picked={picked.includes(home)}
+                  pickFull={picked.length >= MAX_PICKED}
+                  onPick={(on) =>
+                    setPickedIds(on ? [...picked.map((h) => h.id), home.id] : pickedIds.filter((x) => x !== home.id))
+                  }
                   onRemove={() => {
                     removeSaved(home.id);
                     refocus();
@@ -78,6 +87,11 @@ export function SavedPage({ mode }: { mode: SourceKind | null }) {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap items-center gap-3">
+            {!confirming && homes.length > 1 && (
+              <button type="button" className="btn-primary" disabled={picked.length < 2} onClick={() => setComparing(true)}>
+                {picked.length < 2 ? "Pick 2 or 3 to compare" : `Compare ${picked.length} homes`}
+              </button>
+            )}
             {confirming ? (
               <>
                 <p className="font-semibold">Remove all saved homes?</p>
@@ -103,20 +117,81 @@ export function SavedPage({ mode }: { mode: SourceKind | null }) {
               </button>
             )}
           </div>
+          {comparing && picked.length > 0 && (
+            <ComparisonTable
+              columns={picked.map(
+                (h): Column => ({
+                  id: h.id,
+                  title: h.title,
+                  area: h.area,
+                  place: check.status === "done" ? check.current.get(h.id) : undefined,
+                }),
+              )}
+              groups={compareSaved(picked)}
+              onClose={() => setComparing(false)}
+              onRemove={(id) => {
+                setPickedIds(pickedIds.filter((x) => x !== id));
+                if (picked.length <= 2) setComparing(false);
+              }}
+            />
+          )}
         </>
       )}
     </div>
   );
 }
 
+const MAX_PICKED = 3;
+
+/** What each home looked like when it was saved. Their searches may have had different limits. */
+function compareSaved(homes: SavedHome[]): Group[] {
+  const row = (label: string, cell: (h: SavedHome) => ReactNode) => ({ label, cells: homes.map(cell) });
+  return [
+    {
+      title: "Cost",
+      rows: [
+        row("Your monthly cost", (h) => (
+          <>
+            <strong>{money(h.cost_cents)} / month</strong>
+            <Small>{h.cost_note}</Small>
+          </>
+        )),
+        row("Listed rent", (h) => `${money(h.monthly_rent_cents)} / month`),
+      ],
+    },
+    {
+      title: "Trip to campus",
+      rows: [
+        row("Commute", (h) => (h.minutes === null ? "Unknown" : `${h.minutes} min ${h.trip}`)),
+        row("Campus", (h) => h.campus),
+      ],
+    },
+    {
+      title: "The home",
+      rows: [
+        row("Housing type", (h) => h.housing),
+        row("Source", (h) => (
+          <>
+            {h.source_kind === "demo" ? "Demo — fictional data" : h.source_name}
+            <Small>Saved {localDate(h.saved_at)}</Small>
+          </>
+        )),
+      ],
+    },
+  ];
+}
+
 interface SavedProps {
   home: SavedHome;
   mode: SourceKind | null;
   check: Check;
+  picked: boolean;
+  pickFull: boolean;
+  onPick: (on: boolean) => void;
   onRemove: () => void;
 }
 
-function Saved({ home, mode, check, onRemove }: SavedProps) {
+function Saved({ home, mode, check, picked, pickFull, onPick, onRemove }: SavedProps) {
   const limits = toPreferences(new URLSearchParams(home.search));
   return (
     <article
@@ -156,6 +231,16 @@ function Saved({ home, mode, check, onRemove }: SavedProps) {
           Saved {localDate(home.saved_at)}. <Now home={home} mode={mode} check={check} />
         </p>
         <div className="-mb-2 flex flex-wrap items-center gap-x-5">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold has-disabled:cursor-not-allowed has-disabled:text-muted">
+            <input
+              type="checkbox"
+              className="size-[1.125rem] accent-forest"
+              checked={picked}
+              disabled={pickFull && !picked}
+              onChange={(e) => onPick(e.target.checked)}
+            />
+            Compare <span className="sr-only">{home.title}</span>
+          </label>
           <Link className={ACTION} to={`/results?${home.search}`}>
             Open its search<span className="sr-only"> for {home.title}</span>
           </Link>
@@ -177,7 +262,7 @@ function Saved({ home, mode, check, onRemove }: SavedProps) {
 const ACTION = "link text-[0.9375rem] wrap-anywhere";
 
 /** What we know about it today, without guessing why something changed. */
-function Now({ home, mode, check }: Omit<SavedProps, "onRemove">) {
+function Now({ home, mode, check }: Pick<SavedProps, "home" | "mode" | "check">) {
   if (mode && mode !== home.source_kind)
     return <>This site now shows listings from another source, so we can’t check this one.</>;
   if (check.status === "failed") return <>We couldn’t check it just now.</>;

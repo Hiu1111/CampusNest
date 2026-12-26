@@ -33,7 +33,7 @@ DAY = 24 * 3600
 
 # Straight-line miles. RentCast returns the 500 most recently seen, so a small area keeps
 # busy cities from being filled with homes far from campus. Never shown as a commute.
-DEFAULT_RADIUS_MILES = 5
+# Other campuses carry their own, from how built-up the area is.
 RADIUS_MILES = {
     "nyu-tandon": 1,  # any wider crosses the river, and Manhattan fills all 500 places
     "nyu-washington-square": 2,
@@ -92,7 +92,7 @@ class RentCastProvider:
         return {
             "latitude": campus.latitude,
             "longitude": campus.longitude,
-            "radius": RADIUS_MILES.get(campus.id, DEFAULT_RADIUS_MILES),
+            "radius": RADIUS_MILES.get(campus.id, campus.listing_radius_miles),
             "status": "Active",
         }
 
@@ -124,11 +124,10 @@ class RentCastProvider:
     def find_listings(self, ids: set[str]) -> list[Listing]:
         """Looks through saved responses only, so it never costs a request."""
         found: dict[str, Listing] = {}
-        for campus in self.campuses.find(""):
-            rows = self.client.saved_page(PATH, self._query(campus), PAGE_SIZE)
+        for rows in self.client.saved_rows():
             for listing in _normalize_all(rows)[0]:
                 if listing.id in ids:
-                    found[listing.id] = listing
+                    found.setdefault(listing.id, listing)
             if len(found) == len(ids):
                 break
         return list(found.values())

@@ -13,7 +13,7 @@ Campus -> Housing -> Transportation + Budget, together -> Recommendation
 | Campus | Finds the exact campus. If several match, the search stops and asks | Campus catalog | 2, 2 s |
 | Housing | Gets listings from the active source, drops any from another source, removes duplicates | Listing providers, `deduplicate` | 1, 10 s |
 | Transportation | Picks the homes worth a lookup, estimates commutes, checks each answer fits the search | `shortlist`, routing | 1, 9 s |
-| Budget | Adds up known costs and lists the unknown ones | `calculate_budget` | 2, 5 s |
+| Budget | Adds up known costs, splits a whole home between roommates and lists what is unknown | `calculate_budget` | 2, 5 s |
 | Recommendation | Applies every filter, scores, ranks, explains | `build_response` | 2, 20 s |
 
 The code is in `backend/app/agents`: `contracts.py` (what each agent gets and returns), `agents.py`
@@ -70,10 +70,10 @@ address or other listing text, so a listing can't slip it instructions. A note i
 The checks compare figures and words. They can't catch every misleading sentence. Notes can't change
 the filters, score or order.
 
-**Reading a described search.** "Describe what you want" on the search page works without AI, using rules
-for common phrases. With AI on, the text goes to Anthropic, and the page says so. The model only
-fills what the rules couldn't, and only with numbers the student wrote. It fills in the form; the
-student checks it and starts the search.
+**Reading what students write.** The conversation is not a sixth agent. It works without AI, using rules
+for common phrases, and it only sets up searches for the five agents. With AI on, the text goes to Anthropic, and the page says so. The model only
+fills what the rules couldn't, and only with numbers the student wrote. Before the first search it lists
+what it understood, and the student says yes.
 
 The default model, Claude Opus 5.6, requires Anthropic to keep requests for 30 days.
 

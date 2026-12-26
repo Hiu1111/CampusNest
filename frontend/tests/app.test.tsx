@@ -5,12 +5,14 @@ import { describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { CAMPUSES, HERO } from "../src/lib/campuses";
 import { commuteNote } from "../src/lib/format";
+import { conversation } from "../src/lib/conversation";
+import { NOTHING_STATED } from "../src/lib/preferences";
 import catalog from "../../backend/app/fixtures/campuses.json";
 import type {
   AgentName,
   AgentRun,
+  AssistantReply,
   Campus,
-  DescribedPreferences,
   Listing,
   SearchResponse,
   SearchResult,
@@ -27,6 +29,8 @@ const campus = (id: string, campus_name: string, city: string): Campus => ({
   longitude: -73.9,
   timezone: "America/New_York",
   driving_entrance: null,
+  address: null,
+  website: "nyu.edu",
   local_transit_data: true,
   source: "test",
   checked_at: "2026-12-25",
@@ -41,6 +45,9 @@ const response = (overrides: Partial<SearchResponse> = {}): SearchResponse => ({
   filters: {
     campus_id: TANDON.id,
     max_monthly_budget_cents: 180_000,
+    roommates: 0,
+    bedroom: "own",
+    area: null,
     max_commute_minutes: 30,
     travel_mode: "transit",
     housing_type: "any",
@@ -106,6 +113,9 @@ const response = (overrides: Partial<SearchResponse> = {}): SearchResponse => ({
         basis: "rent_and_fees",
         known_recurring_cost_cents: 132_500,
         total_known_monthly_cents: 132_500,
+        split_between: 1,
+        unsplit_cost_cents: 132_500,
+        split_unclear: false,
         unknown_recurring_items: ["mandatory_fees", "utilities"],
         one_time_costs_cents: null,
         status: "partial",
@@ -141,8 +151,8 @@ function mockApi(
 ) {
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url.endsWith("/health")) return Response.json({ status: "ok", listing_mode: mode, ai_enabled: false });
-    if (url.includes("/api/campuses"))
-      return Response.json({ query: "", candidates: [TANDON, SQUARE] });
+    if (url.includes("/api/campuses/")) return Response.json(TANDON);
+    if (url.includes("/api/campuses")) return Response.json({ query: "", candidates: [TANDON, SQUARE], total: 2 });
     const answer = await search();
     // A successful search is streamed, one JSON object per line.
     return answer.ok && answer.headers.get("content-type")?.includes("application/json")
@@ -163,6 +173,10 @@ const open = (url: string) =>
 const campusOptions = async () =>
   within(await screen.findByRole("listbox", { name: "Matching campuses" })).getAllByRole("option");
 const RESULTS = "/results?campus=nyu-tandon&budget=1800&commute=30&mode=transit&type=any";
+const openDetails = async (title: string) => {
+  await userEvent.click(await screen.findByRole("button", { name: `Details for ${title}` }));
+  return within(screen.getByRole("dialog", { name: title }));
+};
 
 describe("search page", () => {
   it("requires an explicit campus choice when several match", async () => {
@@ -290,12 +304,15 @@ describe("results page", () => {
     expect(within(card).getByText("Demo — fictional data")).toBeVisible();
     expect(within(card).getByText("Commute unknown")).toBeVisible();
     expect(within(card).getByText("Utilities not stated")).toBeVisible();
-    expect(within(card).getAllByText("Not stated").length).toBeGreaterThan(2);
     expect(within(card).queryByRole("link")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Fits your search" })).toBeNull();
     expect(screen.getByRole("heading", { name: /Might fit/ })).toBeVisible();
     expect(await screen.findByText(/1 home isn’t on the map/)).toBeInTheDocument();
     expect(within(card).queryByRole("button", { name: /Show on map/ })).toBeNull();
+    const details = await openDetails("Mystery share");
+    expect(details.getAllByText("Not stated").length).toBeGreaterThan(2);
+    expect(details.getByText(/this home is fictional/)).toBeVisible();
+    expect(details.queryByRole("link")).toBeNull(); // not even an address search
   });
 
   it("shows the empty state with reasons", async () => {
@@ -367,13 +384,14 @@ describe("imported listings", () => {
     const card = await screen.findByRole("article", { name: "Mystery share" });
     expect(within(card).getByText("Imported from Test Source")).toBeVisible();
     expect(within(card).getByText(/may be out of date/)).toBeVisible();
-    expect(within(card).getByText(/Checked on Nov 1, 2026.*didn’t say/)).toBeVisible();
     expect(within(card).getByText(/Averaged from \$300 per week/)).toBeVisible();
     const link = within(card).getByRole("link", { name: /View original on listings.example.com/ });
     expect(link).toHaveAttribute("href", "https://listings.example.com/7");
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
     expect(await screen.findByRole("complementary", { name: "Data notice" })).toBeVisible();
     expect(screen.queryByText(/fictional/)).toBeNull();
+    const details = await openDetails("Mystery share");
+    expect(details.getByText(/checked on Nov 1, 2026.*didn’t say/)).toBeVisible();
   });
 
   it("credits a permitted photo and falls back to the icon if it fails", async () => {
@@ -456,9 +474,11 @@ describe("ranking, map and comparison", () => {
     open(RESULTS);
     const card = await screen.findByRole("article", { name: "Alpha" });
     expect(cardOrder()).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
-    await user.click(within(card).getByText(/Costs and details/));
-    expect(within(card).getByText(/Cost: 20% of your budget left over, weighted 50%/)).toBeVisible();
-    expect(within(card).getByText(/Total 40.0/)).toBeVisible();
+    await user.click(within(card).getByRole("button", { name: /^Details/ }));
+    const details = within(screen.getByRole("dialog", { name: "Alpha" }));
+    expect(details.getByText(/Cost: 20% of your budget left over, weighted 50%/)).toBeVisible();
+    expect(details.getByText(/Total 40.0/)).toBeVisible();
+    await user.click(details.getByRole("button", { name: "Close" }));
 
     await user.selectOptions(screen.getByLabelText("Sort by"), "commute");
     expect(cardOrder()).toEqual(["Charlie", "Alpha", "Bravo", "Delta"]);
@@ -638,24 +658,36 @@ describe("RentCast listings", () => {
     open(RESULTS);
     const card = within(await screen.findByRole("article"));
     expect(card.getByText("Real listing from RentCast")).toBeVisible();
-    expect(card.getByText(/last saw this listing active on Dec (19|20), 2026/)).toBeVisible();
-    expect(card.getByText(/First listed Dec 1, 2026/)).toBeVisible();
-    expect(card.getByText(/doesn’t give a link to the original listing/)).toBeVisible();
-    expect(card.queryByText(/View original/)).toBeNull();
-    expect(card.getByText("Listed by Test Realty")).toBeVisible();
-    expect(card.getByRole("link", { name: "(555) 555-0100" })).toHaveAttribute("href", "tel:+15555550100");
-    expect(card.getByRole("link", { name: /Lister’s website/ })).toHaveAttribute("href", "https://office.example");
+    expect(card.queryByRole("link")).toBeNull();
+    const details = await openDetails("TEST ONLY a");
+    expect(details.getByText(/last saw this listing active on Dec (19|20), 2026/)).toBeVisible();
+    expect(details.getByText(/First listed Dec 1, 2026/)).toBeVisible();
+    expect(details.getByText(/doesn’t give a link to the original listing/)).toBeVisible();
+    expect(details.queryByText(/View original/)).toBeNull();
+    expect(details.getByText("Listed by Test Realty")).toBeVisible();
+    expect(details.getByRole("link", { name: "(555) 555-0100" })).toHaveAttribute("href", "tel:+15555550100");
+    expect(details.getByRole("link", { name: /Lister’s website/ })).toHaveAttribute("href", "https://office.example");
     expect(card.queryByText(/Demo/)).toBeNull();
     expect(screen.getByText(/Real listings from RentCast\./)).toBeVisible();
     expect(screen.getByText(/Requested from RentCast on Dec 24, 2026.*within 2 miles/)).toBeVisible();
     expect(screen.queryByRole("link", { name: "Import listings" })).toBeNull();
   });
 
+  it("offers a Google search for an exact address, and says it isn’t the listing", async () => {
+    serve([rentcast("a", { address_or_area: "12 Test St, Brooklyn, NY 11201", latitude: 40.69, longitude: -73.98, location_precision: "exact" })]);
+    open(RESULTS);
+    const details = await openDetails("TEST ONLY a");
+    const link = details.getByRole("link", { name: /^Search Google for this address/ });
+    expect(new URL(link.getAttribute("href")!).searchParams.get("q")).toBe('"12 Test St, Brooklyn, NY 11201" rent');
+    expect(details.getByText(/We don’t have the original listing/)).toBeVisible();
+    expect(details.queryByText(/View original/)).toBeNull();
+  });
+
   it("doesn’t claim a suspiciously cheap rent covers the entire home", async () => {
     serve([rentcast("a", { rent_scope: "unknown", bedrooms: 6 })]);
     open(RESULTS);
     const card = within(await screen.findByRole("article"));
-    expect(card.getByText(/it may be for one room or a mistake/)).toBeVisible();
+    expect(card.getByText(/It may be for one room or a mistake/)).toBeVisible();
     expect(card.getByText(/, for the entire home or one room/)).toBeVisible();
     expect(card.getByText(/^Entire home or one room ·/)).toBeVisible();
   });
@@ -663,7 +695,8 @@ describe("RentCast listings", () => {
   it("says so when nobody is named", async () => {
     serve([rentcast("a")]);
     open(RESULTS);
-    expect(await screen.findByText(/didn’t name who listed it either/)).toBeVisible();
+    const details = await openDetails("TEST ONLY a");
+    expect(details.getByText(/didn’t name who listed it either/)).toBeVisible();
   });
 
   it("shows 20 at a time and still reaches the rest from the map", async () => {
@@ -726,8 +759,9 @@ describe("provisional results and missing transit", () => {
     show({ provisional: [scored] });
     const card = within(await screen.findByRole("article"));
     expect(card.getByText("provisional")).toBeVisible();
-    expect(card.getByText("Provisional score.")).toBeVisible();
-    expect(card.getByText(/Fees and utilities are unverified and could raise the cost/)).toBeVisible();
+    const details = await openDetails("TEST ONLY home");
+    expect(details.getByText("Provisional score.")).toBeVisible();
+    expect(details.getByText(/Fees and utilities are unverified and could raise the cost/)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Fits on rent and commute" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Fits your search" })).toBeNull();
     expect(screen.getByText("No confirmed fits. 1 imported home fits on rent and commute")).toBeVisible();
@@ -839,52 +873,157 @@ describe("agent activity", () => {
     noted.incomplete[0]!.ai_note = "A short note.";
     mockApi(() => Response.json(noted));
     open(RESULTS);
-    const card = await screen.findByRole("article");
-    expect(card).toHaveTextContent("AI note: A short note.");
-    expect(card).toHaveTextContent("The source does not say everything.");
+    expect(await screen.findByRole("article")).toHaveTextContent("AI note: A short note.");
+    const details = await openDetails("Mystery share");
+    expect(details.getByText("A short note.")).toBeVisible();
+    expect(details.getByText("The source does not say everything.")).toBeVisible();
   });
 });
 
-describe("describing a search", () => {
-  const described = (change: Partial<DescribedPreferences> = {}): DescribedPreferences => ({
-    method: "rules",
-    campuses: [TANDON],
-    max_monthly_budget_cents: 150_000,
-    max_commute_minutes: 20,
-    travel_mode: "walking",
-    housing_type: null,
-    move_in_date: null,
-    min_bedrooms: null,
-    budget_basis: null,
-    priority: null,
-    unclear: [],
+describe("the conversation", () => {
+  const reply = (change: Partial<AssistantReply> = {}): AssistantReply => ({
+    settings: {
+      ...NOTHING_STATED,
+      campus_id: TANDON.id,
+      max_monthly_budget_cents: 150_000,
+      roommates: 2,
+      max_commute_minutes: 20,
+      travel_mode: "walking",
+    },
+    campus: TANDON,
+    campus_choices: [],
+    reply: "Is this right?",
+    summary: ["$1,500 a month for you"],
+    ask: "confirm",
+    options: ["Search"],
+    action: "confirm",
+    sort: null,
+    compare: null,
     ...change,
   });
-  async function fill(answer: DescribedPreferences) {
-    const fetchMock = mockApi(() => new Response(JSON.stringify(answer)));
+  /** Answers each message in turn, and searches as usual. */
+  function converse(replies: AssistantReply[], data = response({ matches: MATCHES, incomplete: [] })) {
+    const api = mockApi(() => Response.json(data));
+    const usual = api.getMockImplementation()!;
+    api.mockImplementation((url, init) =>
+      url.endsWith("/api/assistant") ? Promise.resolve(Response.json(replies.shift())) : usual(url, init),
+    );
+    const sent = (path: string) =>
+      api.mock.calls.filter(([url]) => url.includes(path)).map(([, init]) => JSON.parse(String(init!.body)));
+    return { turns: () => sent("/api/assistant"), searches: () => sent("/api/search") };
+  }
+  const say = async (label: string, words: string) => {
+    await userEvent.type(screen.getByRole("textbox", { name: label }), words);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send" })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  };
+
+  it("fills in the form, waits for a yes, then searches and explains", async () => {
+    const { turns, searches } = converse([reply(), reply({ action: "search", ask: null, options: [], reply: "Searching now." })]);
     open("/?type=studio");
     await userEvent.click(screen.getByRole("button", { name: "Describe it instead" }));
-    await userEvent.type(await screen.findByLabelText(/Describe what you want/), "a place");
-    await userEvent.click(screen.getByRole("button", { name: "Fill in the form" }));
-    return fetchMock;
-  }
-
-  it("fills in what was said, keeps the rest and doesn’t search", async () => {
-    const fetchMock = await fill(described());
-    expect(await screen.findByText(/\$1,500 a month, up to 20 min, walking/)).toBeVisible();
-    expect(screen.getByLabelText("Monthly budget")).toHaveValue("1500");
-    expect(screen.getByLabelText("Travel by")).toHaveValue("walking");
+    await say("Describe what you want", "a place");
+    expect(await screen.findByText("Is this right?")).toBeVisible();
+    expect(within(screen.getByRole("list", { name: "Your search so far" })).getByText(/\$1,500/)).toBeVisible();
+    expect(screen.getByLabelText(/^Monthly budget/)).toHaveValue("1500");
+    expect(screen.getByLabelText("Roommates")).toHaveValue("2");
     expect(screen.getByLabelText("Housing type")).toHaveValue("studio");
-    expect(screen.getByRole("group", { name: "Campus" })).toHaveTextContent("Tandon");
-    expect(fetchMock.mock.calls.some(([url]) => url.includes("/api/search"))).toBe(false);
+    expect(screen.getByText(/split evenly 3 ways, so up to \$4,500 together/)).toBeVisible();
+    expect(searches()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    const log = within(await screen.findByRole("log", { name: "Conversation" }));
+    expect(await log.findByText("4 demo homes fit on rent and commute.")).toBeVisible();
+    expect(log.getByText(/^Cheapest: Bravo/)).toBeVisible();
+    expect(log.getByText("So $500 more a month saves 20 min each way.")).toBeVisible();
+    expect(turns()[1]).toMatchObject({ text: "Search", asked: "confirm", searched: false, settings: { roommates: 2 } });
+    expect(searches()[0]).toMatchObject({ roommates: 2, housing_type: "studio", max_monthly_budget_cents: 150_000 });
   });
 
-  it("asks when more than one campus fits, and says what is unclear", async () => {
-    await fill(described({ campuses: [TANDON, SQUARE], unclear: ["Choose your move-in date."] }));
-    expect(await screen.findByText("Choose your move-in date.")).toBeVisible();
-    const choice = screen.getByRole("group", { name: "Which campus?" });
-    await userEvent.click(within(choice).getByRole("button", { name: /Washington Square/ }));
-    expect(screen.getByRole("group", { name: "Campus" })).toHaveTextContent("Washington Square");
-    expect(screen.queryByText("Which campus?")).toBeNull();
+  it("asks which campus, and never picks one", async () => {
+    const { turns } = converse([
+      reply({ campus: null, campus_choices: [TANDON, SQUARE], action: "ask", ask: "campus", settings: NOTHING_STATED }),
+      reply({ campus: SQUARE }),
+    ]);
+    open("/");
+    await userEvent.click(screen.getByRole("button", { name: "Describe it instead" }));
+    await say("Describe what you want", "NYU");
+    const choice = within(await screen.findByRole("group", { name: "Which campus?" }));
+    expect(screen.getByRole("combobox", { name: "Campus" })).toHaveValue("");
+    await userEvent.click(choice.getByRole("button", { name: /Washington Square/ }));
+    await waitFor(() => expect(screen.getByRole("group", { name: "Campus" })).toHaveTextContent("Washington Square"));
+    expect(turns()[1]).toMatchObject({ text: "", settings: { campus_id: SQUARE.id } });
+  });
+
+  it("carries on from the results: changes the search, sorts and compares", async () => {
+    const now = { ...NOTHING_STATED, campus_id: TANDON.id, max_monthly_budget_cents: 180_000, max_commute_minutes: 45 };
+    const { turns, searches } = converse([
+      reply({ settings: { ...now, area: "Brooklyn" }, action: "search", sort: "cost", ask: null }),
+      reply({ settings: { ...now, area: "Brooklyn" }, action: "compare", compare: 3, ask: null }),
+    ]);
+    open(RESULTS);
+    await screen.findByRole("article", { name: "Alpha" });
+    await say("Change this search in your own words", "cheaper, only Brooklyn, 45 minutes");
+    await waitFor(() => expect(searches().at(-1)).toMatchObject({ area: "Brooklyn", max_commute_minutes: 45 }));
+    expect(turns()[0]).toMatchObject({ searched: true, settings: { campus_id: TANDON.id, max_commute_minutes: 30 } });
+    expect(cardOrder()[0]).toBe("Bravo");
+    await waitFor(() => expect(conversation.get().awaitingResults).toBe(false));
+
+    await say("Change this search in your own words", "compare the best three");
+    const table = within(await screen.findByRole("dialog", { name: "Compare homes" }));
+    expect(table.getAllByRole("columnheader")).toHaveLength(4);
+  });
+});
+
+describe("sharing a home", () => {
+  const base = response().incomplete[0]!;
+  const whole: SearchResult = {
+    ...base,
+    match_status: "match",
+    listing: {
+      ...base.listing,
+      title: "Big home",
+      housing_type: "entire_home",
+      rent_scope: "whole_unit",
+      rent_cents: 405_000,
+      monthly_rent_cents: 405_000,
+      mandatory_monthly_fees_cents: 6_000,
+      bedrooms: 3,
+    },
+    budget: {
+      ...base.budget,
+      known_recurring_cost_cents: 137_000,
+      total_known_monthly_cents: 137_000,
+      split_between: 3,
+      unsplit_cost_cents: 411_000,
+      unknown_recurring_items: ["utilities"],
+    },
+  };
+
+  it("never shows a share without the price of the whole home", async () => {
+    mockApi(() => Response.json(response({ matches: [whole], incomplete: [] })));
+    open(`${RESULTS}&roommates=2`);
+    const card = within(await screen.findByRole("article", { name: "Big home" }));
+    expect(card.getByText("$1,370")).toBeVisible();
+    expect(card.getByText("Whole home $4,110, split 3 ways")).toBeVisible();
+    expect(card.getByText("Your share of rent plus required fees")).toBeVisible();
+    const details = await openDetails("Big home");
+    expect(details.getByRole("row", { name: "Rent $4,050 $1,350" })).toBeVisible();
+    expect(details.getByRole("row", { name: "Utilities Not stated Not stated" })).toBeVisible();
+    expect(details.getByText(/ask what happens if someone leaves/)).toBeVisible();
+  });
+});
+
+describe("outside searches", () => {
+  it("are kept apart from the results, and offered when there are none", async () => {
+    mockApi(() => Response.json(response({ coverage: "none", incomplete: [], excluded: {} })));
+    open(RESULTS);
+    const more = within(await screen.findByRole("region", { name: "Find more listings" }));
+    expect(more.getByText(/CampusNest hasn’t checked anything they show/)).toBeVisible();
+    for (const link of more.getAllByRole("link")) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow");
+      expect(link).toHaveAccessibleName(/^Search .*opens in a new tab/);
+    }
   });
 });

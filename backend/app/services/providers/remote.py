@@ -133,10 +133,11 @@ class RemoteClient:
                 break
         return result
 
-    def saved_page(self, path: str, params: dict[str, Any], page_size: int) -> list[dict[str, Any]]:
-        """The first page if we have it, however old. Never makes a request."""
-        saved = self._saved(self._cache_key(path, {**params, "limit": page_size, "offset": 0}))
-        return saved[0] if saved else []
+    def saved_rows(self) -> list[list[dict[str, Any]]]:
+        """Every saved page, newest first, however old. Never makes a request."""
+        with self.database.connect() as db:
+            saved = db.execute("SELECT body FROM provider_cache ORDER BY fetched_at DESC")
+            return [json.loads(body) for (body,) in saved.fetchall()]
 
     def _cache_key(self, path: str, query: dict[str, Any]) -> str:
         # The key covers the request only. API keys travel in client headers, never here.

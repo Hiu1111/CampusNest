@@ -1,20 +1,26 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { SearchProgress, SearchRecord, working } from "../components/AgentActivity";
+import { Assistant } from "../components/Assistant";
 import { CompareDialog } from "../components/CompareDialog";
+import { DetailsDialog } from "../components/DetailsDialog";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { FilterBar } from "../components/FilterBar";
 import { ListingCard } from "../components/ListingCard";
+import { MoreListings } from "../components/MoreListings";
 import { PageHeading } from "../components/ui";
 import { useHousingSearch } from "../hooks/useHousingSearch";
 import { CAMPUSES } from "../lib/campuses";
+import { conversation } from "../lib/conversation";
 import { calendarDate, localDate, campusLabel, money, plural, tripLabel } from "../lib/format";
-import { toFormValues, toPreferences, toSearchParams, type FormValues } from "../lib/preferences";
+import { asStated, toFormValues, toPreferences, toSearchParams, withStated, type FormValues } from "../lib/preferences";
 import { MAX_SAVED, rememberSearch, savedHomes, toggleSaved } from "../lib/saved";
 import { SORTS, sortResults, type SortKey } from "../lib/sort";
 import { useStore } from "../lib/storage";
+import { describeResults, tradeoffs } from "../lib/tradeoffs";
 import type {
   AgentRun,
+  AssistantReply,
   ExclusionReason,
   SearchPreferences,
   SearchResponse,
@@ -24,7 +30,7 @@ import type {
 // The map library is a third of the code, and the list is useful without it.
 const MapPanel = lazy(() => import("../components/MapPanel").then((m) => ({ default: m.MapPanel })));
 
-export function ResultsPage() {
+export function ResultsPage({ aiEnabled = false }: { aiEnabled?: boolean | null }) {
   const [params, setParams] = useSearchParams();
   const preferences = toPreferences(params);
 
@@ -50,6 +56,8 @@ export function ResultsPage() {
       onFilter={(values) =>
         setParams(toSearchParams(preferences.campus_id, values), { replace: true })
       }
+      onCampus={(id, values) => setParams(toSearchParams(id, values))}
+      aiEnabled={aiEnabled}
     />
   );
 }
@@ -58,6 +66,8 @@ interface FilterProps {
   editUrl: string;
   filters: FormValues;
   onFilter: (values: FormValues) => void;
+  onCampus: (id: string, values: FormValues) => void;
+  aiEnabled: boolean | null;
 }
 
 function Results({ preferences, ...rest }: FilterProps & { preferences: SearchPreferences }) {
@@ -125,6 +135,8 @@ function LoadedResults({
   editUrl,
   filters,
   onFilter,
+  onCampus,
+  aiEnabled,
 }: FilterProps & { data: SearchResponse; refreshing: boolean; runs: AgentRun[] }) {
   const [sort, setSort] = useState<SortKey>("match");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -133,6 +145,7 @@ function LoadedResults({
   const [view, setView] = useState<"list" | "map">("list"); // phones only; wide screens show both
   const [shown, setShown] = useState(PAGE); // cards per section
   const saved = useStore(savedHomes);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
   const [message, setMessage] = useState(""); // the result of saving or copying
   const mapColumn = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLElement>());
@@ -142,15 +155,19 @@ function LoadedResults({
   const kind = demo ? "demo" : live ? "listed" : "imported";
   const all = useMemo(() => [...data.matches, ...data.provisional, ...data.incomplete], [data]);
   const selected = all.find((r) => r.listing.id === selectedId);
+  const detailed = all.find((r) => r.listing.id === detailsId);
   // Homes that no longer pass the filters drop out of the comparison.
   const compared = comparedIds.flatMap((id) => all.find((r) => r.listing.id === id) ?? []);
   const routedBy = all.find((r) => r.commute.method === "routing_service")?.commute.provider;
 
   const routed = all.filter((r) => r.commute.method === "routing_service");
+  // Nobody has compared the schedules here with the local bus map.
+  const uncheckedTransit =
+    data.filters.travel_mode === "transit" && routed.length > 0 && data.campus.local_transit_data === null;
   const noTransit =
     data.filters.travel_mode === "transit" &&
     routed.length > 0 &&
-    (!data.campus.local_transit_data ||
+    (data.campus.local_transit_data === false ||
       (!data.excluded.over_commute && routed.every((r) => r.commute.estimated_minutes === null)));
 
   const matches = useMemo(() => sortResults(data.matches, sort), [data, sort]);
@@ -164,6 +181,48 @@ function LoadedResults({
     );
   }, []);
 
+  // In the order on screen, so "the best three" are the ones the student sees first.
+  const ranked = [...matches, ...provisional, ...incomplete];
+  function compareTop(count: number) {
+    const top = ranked.slice(0, count);
+    setComparedIds(top.map((r) => r.listing.id));
+    if (top.length > 1) setComparing(true);
+    return top;
+  }
+
+  // The conversation asked for these results, so it says what they are.
+  useEffect(() => {
+    if (refreshing || !conversation.get().awaitingResults) return;
+    conversation.update({ awaitingResults: false });
+    conversation.say("app", describeResults(data));
+  }, [data, refreshing]);
+
+  function follow(reply: AssistantReply) {
+    const next = withStated(filters, reply.settings);
+    if (reply.sort) setSort(reply.sort === "cost" ? "cost-asc" : "commute");
+    if (reply.action === "ask" && !reply.settings.campus_id) return;
+    if (reply.action === "search") {
+      const id = reply.settings.campus_id ?? data.campus.id;
+      const same = String(toSearchParams(id, next)) === String(toSearchParams(data.campus.id, filters));
+      if (same) {
+        // Only the order changed, so there's nothing to wait for.
+        conversation.say("app", tradeoffs(all));
+        return;
+      }
+      conversation.update({ awaitingResults: true });
+      if (id === data.campus.id) onFilter(next);
+      else onCampus(id, next);
+    } else if (reply.action === "compare") {
+      const top = compareTop(reply.compare ?? MAX_COMPARED);
+      conversation.say("app", top.length > 1 ? tradeoffs(top) : ["There aren’t two homes to compare yet."]);
+    } else if (reply.action === "explain") {
+      conversation.say("app", describeResults(data));
+    }
+  }
+  const assistant = (
+    <Assistant settings={asStated(data.filters)} searched aiEnabled={aiEnabled} onReply={follow} />
+  );
+
   // Bring the whole map on screen, with the chosen home's summary on phones.
   useEffect(() => {
     if (view === "map") mapColumn.current?.scrollIntoView({ block: "nearest" });
@@ -174,7 +233,7 @@ function LoadedResults({
       <Notice title={`No listings for ${campusLabel(data.campus)} yet`}>
         <p>
           {demo
-            ? "We know this campus, but we have no listing source for it. Changing your budget or commute won’t help. Demo homes are available for NYU Tandon, NYU Washington Square, Northeastern Boston, UConn Storrs and UConn Hartford."
+            ? "We know this campus, but this demo has no homes near it. Changing your budget or commute won’t help. Demo homes are made up, and only near NYU Tandon, NYU Washington Square, Northeastern Boston, UConn Storrs, UConn Hartford, UC San Diego and USC."
             : live
               ? "We know this campus, but RentCast has no active listings near it. Changing your budget or commute won’t help."
               : "We know this campus, but none of the imported listings are within 10 miles of it. Changing your budget or commute won’t help."}
@@ -189,9 +248,25 @@ function LoadedResults({
             </Link>
           )}
         </div>
+        <div className="mt-10">
+          <MoreListings campus={data.campus} filters={data.filters} />
+        </div>
       </Notice>
     );
   }
+
+  const save = (result: SearchResult) =>
+    setMessage(
+      SAVE_MESSAGE[toggleSaved(result, data.campus, String(toSearchParams(data.campus.id, filters)))],
+    );
+  const compare = (id: string, checked: boolean) =>
+    setComparedIds(
+      checked ? [...compared.map((r) => r.listing.id), id] : comparedIds.filter((x) => x !== id),
+    );
+  const showOnMap = (id: string) => {
+    setSelectedId(id);
+    setView("map");
+  };
 
   const card = (result: SearchResult) => {
     const id = result.listing.id;
@@ -200,27 +275,13 @@ function LoadedResults({
         result={result}
         filters={data.filters}
         selected={id === selectedId}
-        onShowOnMap={() => {
-          setSelectedId(id);
-          setView("map");
-        }}
+        onShowOnMap={() => showOnMap(id)}
+        onDetails={() => setDetailsId(id)}
         compared={compared.includes(result)}
         compareFull={compared.length >= MAX_COMPARED}
         saved={saved.some((h) => h.id === id)}
-        onSave={() =>
-          setMessage(
-            SAVE_MESSAGE[
-              toggleSaved(result, data.campus, String(toSearchParams(data.campus.id, filters)))
-            ],
-          )
-        }
-        onCompare={(checked) =>
-          setComparedIds(
-            checked
-              ? [...compared.map((r) => r.listing.id), id]
-              : comparedIds.filter((x) => x !== id),
-          )
-        }
+        onSave={() => save(result)}
+        onCompare={(checked) => compare(id, checked)}
         ref={(element) => {
           if (element) cards.current.set(id, element);
           return () => void cards.current.delete(id);
@@ -238,7 +299,7 @@ function LoadedResults({
           <header className="px-4 pt-5 pb-3 sm:px-6 sm:pt-6">
             <CampusPhoto id={data.campus.id} />
             <PageHeading>Homes near {campusLabel(data.campus)}</PageHeading>
-            <ExtraFilters filters={data.filters} />
+            <ExtraFilters filters={data.filters} onAnyArea={() => onFilter({ ...filters, area: "" })} />
             <div className="mt-1 flex flex-wrap items-center gap-x-5 text-[0.9375rem]">
               <Link to={editUrl} className="link">
                 Edit search
@@ -260,6 +321,8 @@ function LoadedResults({
               </button>
             </div>
 
+            <div className={`mt-3 sm:clear-right ${view === "map" ? "hidden lg:block" : ""}`}>{assistant}</div>
+
             {data.errors.length > 0 && (
               <p role="alert" className="caution mt-3">
                 <strong>Some information may be missing.</strong>{" "}
@@ -280,7 +343,13 @@ function LoadedResults({
                     : summarize(data, kind)}
               </p>
               {all.length > 0 && (
-                <label className={`items-center gap-2 text-sm ${view === "map" ? "hidden lg:flex" : "flex"}`}>
+                <div className={`flex-wrap items-center gap-x-5 gap-y-1 ${view === "map" ? "hidden lg:flex" : "flex"}`}>
+                {all.length > 1 && (
+                  <button type="button" className="link text-[0.9375rem]" onClick={() => compareTop(MAX_COMPARED)}>
+                    Compare top {Math.min(all.length, MAX_COMPARED)}
+                  </button>
+                )}
+                <label className="flex items-center gap-2 text-sm">
                   Sort by
                   <select
                     className="field w-auto"
@@ -294,6 +363,7 @@ function LoadedResults({
                     ))}
                   </select>
                 </label>
+                </div>
               )}
             </div>
           </header>
@@ -320,6 +390,12 @@ function LoadedResults({
                 </button>
               </div>
             </section>
+          )}
+          {uncheckedTransit && (
+            <p className="note mx-4 mb-4 max-w-[42rem] sm:mx-6">
+              We haven’t checked how complete {routedBy}’s bus schedules are here. A trip over your limit is shown as
+              unknown, because a bus it doesn’t know about may be quicker.
+            </p>
           )}
           {all.length > 0 ? (
             <>
@@ -358,10 +434,16 @@ function LoadedResults({
           ) : (
             <section className="px-4 py-6 sm:px-6">
               <h2 className="heading">No {kind} homes fit this search</h2>
-              <p className="mt-2">Try raising a limit above or choosing a different housing type.</p>
+              <p className="mt-2">
+                {EXCLUDED_ADVICE[biggest(data.excluded) ?? "unavailable"] ??
+                  "Try raising a limit above or choosing a different housing type."}
+              </p>
             </section>
           )}
           <div className="px-4 pt-6 pb-10 sm:px-6">
+          <div className="mb-8">
+            <MoreListings campus={data.campus} filters={data.filters} />
+          </div>
           <Excluded counts={data.excluded} />
           <p className="note mt-4">
             {data.source_fetched_at &&
@@ -403,11 +485,7 @@ function LoadedResults({
             <MapSelection
               result={selected}
               raised={compared.length > 0}
-              onDetails={() => {
-                setView("list");
-                // The list is hidden until this click has rendered.
-                requestAnimationFrame(() => cards.current.get(selected.listing.id)?.scrollIntoView());
-              }}
+              onDetails={() => setDetailsId(selected.listing.id)}
             />
           )}
         </div>
@@ -460,6 +538,23 @@ function LoadedResults({
           </section>
         )}
       </div>
+      {detailed && (
+        <DetailsDialog
+          result={detailed}
+          campus={data.campus}
+          filters={data.filters}
+          saved={saved.some((h) => h.id === detailed.listing.id)}
+          onSave={() => save(detailed)}
+          compared={compared.includes(detailed)}
+          compareFull={compared.length >= MAX_COMPARED}
+          onCompare={(checked) => compare(detailed.listing.id, checked)}
+          onShowOnMap={() => {
+            setDetailsId(null);
+            showOnMap(detailed.listing.id);
+          }}
+          onClose={() => setDetailsId(null)}
+        />
+      )}
       {comparing && compared.length > 0 && (
         <CompareDialog
           results={compared}
@@ -529,13 +624,25 @@ function MapSelection({ result, raised, onDetails }: { result: SearchResult; rai
 }
 
 /** Settings from the search page that the filter bar doesn't show. */
-function ExtraFilters({ filters: f }: { filters: SearchPreferences }) {
+function ExtraFilters({ filters: f, onAnyArea }: { filters: SearchPreferences; onAnyArea: () => void }) {
   const parts = [
+    f.roommates > 0 &&
+      `${plural(f.roommates, "roommate", "roommates")}, ${f.bedroom === "own" ? "a bedroom each" : "two can share a bedroom"}`,
+    f.area && `Only in ${f.area}`,
     f.move_in_date && `Move in by ${calendarDate(f.move_in_date)}`,
     f.min_bedrooms && `${f.min_bedrooms} or more bedrooms`,
   ].filter(Boolean);
   if (parts.length === 0) return null;
-  return <p className="note mt-1">Also applied: {parts.join(" · ")}</p>;
+  return (
+    <p className="note mt-1">
+      Also applied: {parts.join(" · ")}
+      {f.area && (
+        <button type="button" className="link ml-3 text-sm" onClick={onAnyArea}>
+          Any area
+        </button>
+      )}
+    </p>
+  );
 }
 
 function ResultSection(props: {
@@ -579,12 +686,24 @@ function ResultSection(props: {
 
 const EXCLUDED_LABEL: Record<ExclusionReason, string> = {
   unavailable: "no longer available",
+  area: "outside the area you chose",
   housing_type: "a different housing type",
   bedrooms: "too few bedrooms",
   over_budget: "over your budget",
   over_commute: "too long a commute",
   available_too_late: "available after your move-in date",
 };
+
+/** What to change when nothing fits, by what ruled out the most homes. */
+const EXCLUDED_ADVICE: Partial<Record<ExclusionReason, string>> = {
+  area: "Most homes are outside the area you chose. Try any area.",
+  bedrooms: "Most homes have too few bedrooms. Try fewer roommates, or let two share a bedroom.",
+  over_budget: "Most homes cost more than your limit. Try a higher budget, or roommates to split a whole home with.",
+  over_commute: "Most homes are further than your limit. Try a longer commute.",
+};
+
+const biggest = (counts: SearchResponse["excluded"]) =>
+  (Object.entries(counts) as [ExclusionReason, number][]).sort((a, b) => b[1] - a[1])[0]?.[0];
 
 function Excluded({ counts }: { counts: SearchResponse["excluded"] }) {
   const entries = Object.entries(counts) as [ExclusionReason, number][];

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { money } from "../lib/format";
+import { money, plural } from "../lib/format";
 import { Chevron } from "./ui";
 import {
   BASES,
+  BEDROOM_CHOICES,
   BUDGET_MAX,
   BUDGET_MIN,
   COMMUTE_MAX,
@@ -10,6 +11,7 @@ import {
   COMMUTE_STEP,
   HOUSING_TYPES,
   PRIORITIES,
+  ROOMMATES,
   TRAVEL_MODES,
   parseBudget,
   type FormValues,
@@ -38,6 +40,7 @@ export function FilterBar({ values, onChange }: Props) {
     setDraft(JSON.parse(incoming) as FormValues);
   }, [incoming]);
 
+  const people = Number(draft.roommates) + 1;
   const budgetOk = parseBudget(draft.budget) !== null;
   useEffect(() => {
     const next = JSON.stringify(draft);
@@ -67,7 +70,10 @@ export function FilterBar({ values, onChange }: Props) {
           <span className="font-semibold">
             {`${Number(draft.budget) ? money(Number(draft.budget) * 100) : "No budget"}, ${draft.commute} min`}
           </span>{" "}
-          <span className="text-muted">{labelOf(TRAVEL_MODES, draft.mode).toLowerCase()}</span>
+          <span className="text-muted">
+            {labelOf(TRAVEL_MODES, draft.mode).toLowerCase()}
+            {people > 1 && `, ${plural(people - 1, "roommate", "roommates")}`}
+          </span>
         </span>
         <span className="inline-flex items-center font-semibold text-forest">
           Filters
@@ -76,9 +82,9 @@ export function FilterBar({ values, onChange }: Props) {
       </button>
       <div
         id="filters"
-        className={`${open ? "grid" : "hidden"} grid-cols-2 gap-x-4 gap-y-3 px-4 pt-1 pb-4 sm:grid-cols-3 sm:px-6 lg:grid lg:h-(--filters) lg:grid-cols-6 lg:items-center lg:py-0`}
+        className={`${open ? "grid" : "hidden"} grid-cols-2 gap-x-4 gap-y-3 px-4 pt-1 pb-4 sm:grid-cols-3 sm:px-6 lg:grid lg:h-(--filters) lg:grid-cols-7 lg:items-center lg:gap-x-3 xl:gap-x-4 lg:py-0 lg:max-xl:[&_select]:pl-2.5 lg:max-xl:[&_select]:text-sm`}
       >
-      <Field id="f-budget" label="Budget per month">
+      <Field id="f-budget" label={people > 1 ? "Budget for you" : "Budget per month"}>
         <div className="relative">
           <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
             $
@@ -100,6 +106,13 @@ export function FilterBar({ values, onChange }: Props) {
           </p>
         )}
       </Field>
+      <Choice id="f-roommates" label="Roommates" options={ROOMMATES} value={draft.roommates} onChange={(roommates) => update({ roommates })} />
+      {people > 1 && (
+        // On wide screens this is set on the search page, where there's room to explain it.
+        <div className="lg:hidden">
+          <Choice id="f-bedroom" label="Bedrooms" options={BEDROOM_CHOICES} value={draft.bedroom} onChange={(bedroom) => update({ bedroom })} />
+        </div>
+      )}
       <Field id="f-commute" label="Commute" value={`${draft.commute} min`}>
         <input
           id="f-commute"

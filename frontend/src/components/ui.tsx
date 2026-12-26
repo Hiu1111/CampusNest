@@ -54,3 +54,15 @@ export const Chevron = ({ open }: { open: boolean }) => (
     <path d="m2 4 4 4 4-4" />
   </svg>
 );
+
+export const SaveIcon = ({ saved }: { saved: boolean }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    className={`mr-1.5 size-4 stroke-current ${saved ? "fill-current" : "fill-none"}`}
+    strokeWidth="1.6"
+    strokeLinejoin="round"
+  >
+    <path d="M3.5 1.8h9v12.4L8 10.8l-4.5 3.4z" />
+  </svg>
+);

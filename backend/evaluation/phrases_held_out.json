@@ -1,0 +1,259 @@
+[
+{
+"text": "hey! i got into boston college for next fall. 1 roommate, 1350 max",
+"given": "",
+"expect": {
+"campus_id": "ipeds-164924",
+"roommates": 1,
+"budget": 1350
+}
+},
+{
+"text": "UCLA law student, budget is about $2,000/mo and I'd like to live by myself",
+"given": "",
+"expect": {
+"campus_id": "ipeds-110662",
+"budget": 2000,
+"roommates": 0
+}
+},
+{
+"text": "My friend and I are transferring to UW Seattle",
+"given": "",
+"expect": {
+"roommates": 1
+}
+},
+{
+"text": "we're 3 students at Northeastern Boston with $4,200 a month combined, max 25 minutes by train",
+"given": "",
+"expect": {
+"campus_id": "northeastern-boston",
+"roommates": 2,
+"budget": 1400,
+"commute": 25,
+"mode": "transit"
+}
+},
+{
+"text": "Anything under $1000 a month near the University of Florida?",
+"given": "",
+"expect": {
+"campus_id": "ipeds-134130",
+"budget": 1000
+}
+},
+{
+"text": "at UChicago, 4 roommates",
+"given": "",
+"expect": {
+"campus_id": "ipeds-144050",
+"roommates": 4
+}
+},
+{
+"text": "1,250 a month tops",
+"given": "ask:budget",
+"expect": {
+"budget": 1250,
+"ask": "roommates"
+}
+},
+{
+"text": "maybe $900",
+"given": "ask:budget",
+"expect": {
+"budget": 900
+}
+},
+{
+"text": "no one",
+"given": "ask:roommates",
+"expect": {
+"roommates": 0
+}
+},
+{
+"text": "my two best friends",
+"given": "ask:roommates",
+"expect": {
+"roommates": 2
+}
+},
+{
+"text": "three others",
+"given": "ask:roommates",
+"expect": {
+"roommates": 3
+}
+},
+{
+"text": "half an hour on the bus",
+"given": "ask:commute",
+"expect": {
+"commute": 30,
+"mode": "transit",
+"action": "confirm"
+}
+},
+{
+"text": "max 40 min, metro",
+"given": "ask:commute",
+"expect": {
+"commute": 40,
+"mode": "transit",
+"action": "confirm"
+}
+},
+{
+"text": "I have a car",
+"given": "ask:mode",
+"expect": {
+"mode": "driving",
+"action": "confirm"
+}
+},
+{
+"text": "yep that's right",
+"given": "ask:confirm",
+"expect": {
+"action": "search"
+}
+},
+{
+"text": "change the campus to UConn Hartford",
+"given": "ask:confirm",
+"expect": {
+"campus_id": "uconn-hartford",
+"action": "confirm"
+}
+},
+{
+"text": "got anything lower priced?",
+"given": "results",
+"expect": {
+"sort": "cost",
+"action": "search"
+}
+},
+{
+"text": "find me something cheaper in Queens",
+"given": "results",
+"expect": {
+"sort": "cost",
+"area": "Queens",
+"action": "search"
+}
+},
+{
+"text": "limit it to Bushwick",
+"given": "results",
+"expect": {
+"area": "Bushwick",
+"action": "search"
+}
+},
+{
+"text": "Manhattan only",
+"given": "results",
+"expect": {
+"area": "Manhattan",
+"action": "search"
+}
+},
+{
+"text": "up my budget to 2000",
+"given": "results",
+"expect": {
+"budget": 2000,
+"action": "search"
+}
+},
+{
+"text": "I could do an hour",
+"given": "results",
+"expect": {
+"commute": 60,
+"action": "search"
+}
+},
+{
+"text": "reduce the commute to 20",
+"given": "results",
+"expect": {
+"commute": 20,
+"action": "search"
+}
+},
+{
+"text": "5 fewer minutes",
+"given": "results",
+"expect": {
+"commute": 25,
+"action": "search"
+}
+},
+{
+"text": "put the top three next to each other",
+"given": "results",
+"expect": {
+"action": "compare",
+"compare": 3
+}
+},
+{
+"text": "compare first two",
+"given": "results",
+"expect": {
+"action": "compare",
+"compare": 2
+}
+},
+{
+"text": "we lost a roommate",
+"given": "results",
+"expect": {
+"roommates": 1,
+"action": "search"
+}
+},
+{
+"text": "now it's just me",
+"given": "results",
+"expect": {
+"roommates": 0,
+"action": "search"
+}
+},
+{
+"text": "show entire homes only",
+"given": "results",
+"expect": {
+"type": "entire_home",
+"action": "search"
+}
+},
+{
+"text": "what are the pros and cons of each?",
+"given": "results",
+"expect": {
+"action": "explain"
+}
+},
+{
+"text": "does it have laundry?",
+"given": "results",
+"expect": {
+"action": "none"
+}
+},
+{
+"text": "$1,900 is fine if utilities are included",
+"given": "results",
+"expect": {
+"budget": 1900,
+"basis": "with_utilities",
+"action": "search"
+}
+}
+]

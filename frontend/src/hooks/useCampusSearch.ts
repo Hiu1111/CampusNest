@@ -4,7 +4,7 @@ import type { Campus } from "../types/api";
 
 export type CampusSearchState =
   | { status: "idle" | "loading" }
-  | { status: "ready"; candidates: Campus[] }
+  | { status: "ready"; candidates: Campus[]; total: number }
   | { status: "error"; message: string };
 
 const DEBOUNCE_MS = 200;
@@ -23,7 +23,7 @@ export function useCampusSearch(query: string): CampusSearchState {
     const timer = setTimeout(() => {
       fetchCampuses(trimmed, controller.signal).then(
         (data) => {
-          if (!controller.signal.aborted) setState({ status: "ready", candidates: data.candidates });
+          if (!controller.signal.aborted) setState({ status: "ready", candidates: data.candidates, total: data.total });
         },
         (error: unknown) => {
           if (controller.signal.aborted) return;

@@ -14,7 +14,8 @@
       "Polytechnic",
       "MetroTech"
     ],
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "website": "nyu.edu"
   },
   {
     "id": "nyu-washington-square",
@@ -32,7 +33,8 @@
       "Greenwich Village",
       "main campus"
     ],
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "website": "nyu.edu"
   },
   {
     "id": "northeastern-boston",
@@ -49,7 +51,8 @@
       "Massachusetts",
       "main campus"
     ],
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "website": "northeastern.edu"
   },
   {
     "id": "northeastern-oakland",
@@ -71,7 +74,8 @@
       "latitude": 37.78284,
       "longitude": -122.18703,
       "label": "the Richards Road gate"
-    }
+    },
+    "website": "northeastern.edu"
   },
   {
     "id": "uconn-storrs",
@@ -89,7 +93,8 @@
       "main campus"
     ],
     "timezone": "America/New_York",
-    "local_transit_data": false
+    "local_transit_data": false,
+    "website": "uconn.edu"
   },
   {
     "id": "uconn-hartford",
@@ -105,7 +110,8 @@
       "UConn"
     ],
     "timezone": "America/New_York",
-    "local_transit_data": false
+    "local_transit_data": false,
+    "website": "uconn.edu"
   },
   {
     "id": "uconn-stamford",
@@ -121,6 +127,7 @@
       "UConn"
     ],
     "timezone": "America/New_York",
-    "local_transit_data": false
+    "local_transit_data": false,
+    "website": "uconn.edu"
   }
 ]

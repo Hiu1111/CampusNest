@@ -29,6 +29,12 @@ Ticked items were done and checked by 2026-12-26. The rest need the owner.
 - [x] Turn Auto Sync off in the Blueprint's settings
 - [x] Check the visitor address setting. It had to change from 1 to 3
 
+## Before redeploying the demo
+
+- [ ] Deploy both services together: the new website needs the new API, and the other way round
+- [ ] Try the conversation, a campus outside the seven, and "Find more listings" on the public site
+- [ ] Watch the free server's memory and start-up time. It now loads about 4,000 campuses
+
 ## Before showing real listings to anyone else
 
 - [x] Code is public, as Transitous requires
@@ -39,7 +45,9 @@ Ticked items were done and checked by 2026-12-26. The rest need the owner.
 - [ ] Spot-check at least 10 listings by hand: address, rent, and whether it's really available
 - [ ] Try it on a real iPhone and Android phone, in Safari and Firefox, and with a screen reader
 
-RentCast allows about 40 requests a month here. That covers all 7 campuses refreshed weekly, however many people search.
+RentCast allows about 40 requests a month here. One campus costs a request each week it is
+used, so that covers about 9 campuses kept fresh, or 40 searched once. With every U.S. campus on offer, more students can
+use it up. Decide which campuses a pilot covers.
 Commutes allow 100 searches a day that need new times.
 
 ## Pilot

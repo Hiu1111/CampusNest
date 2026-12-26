@@ -10,6 +10,7 @@ Priority = Literal["balanced", "cost", "commute"]
 BudgetBasis = Literal["rent_only", "rent_and_fees", "with_utilities"]
 HousingType = Literal["private_room", "studio", "shared_apartment", "entire_home"]
 HousingTypeFilter = Literal["private_room", "studio", "shared_apartment", "entire_home", "any"]
+BedroomChoice = Literal["own", "shared"]
 SourceKind = Literal["demo", "imported", "rentcast"]
 RentScope = Literal["per_person", "whole_unit", "unknown"]
 RentPeriod = Literal["week", "two_weeks", "month", "year"]
@@ -26,6 +27,7 @@ ReasonCode = Literal[
     "rent_scope_unknown",
 ]
 ExclusionReason = Literal[
+    "area",
     "unavailable",
     "housing_type",
     "bedrooms",
@@ -33,6 +35,9 @@ ExclusionReason = Literal[
     "over_commute",
     "available_too_late",
 ]
+
+
+MAX_ROOMMATES = 5
 
 
 class Entrance(BaseModel):
@@ -52,22 +57,37 @@ class Campus(BaseModel):
     timezone: str
     # Where cars are routed to when they can't reach the campus point itself.
     driving_entrance: Entrance | None = None
+    # Street address, so students can check it's where their classes are. None if not listed.
+    address: str | None = None
+    # The school's own web domain, such as "nyu.edu".
+    website: str | None = None
+    # How far from campus a live source is asked to look, in a straight line.
+    listing_radius_miles: int = Field(default=5, ge=1, le=20)
     # False where the routing service lacks the local bus schedules, so a missing or slow
-    # transit trip proves nothing. Checked against Transitous on 2026-12-25.
-    local_transit_data: bool = True
+    # transit trip proves nothing. None where nobody has checked, which is treated the same.
+    local_transit_data: bool | None = True
     source: str
     checked_at: date
 
 
 class CampusSearchResponse(BaseModel):
     query: str
+    # The likeliest ones. `total` says how many matched.
     candidates: list[Campus]
+    total: int
 
 
 class PreferenceFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    # What one person can pay. With roommates, a whole home's costs are split before comparing.
     max_monthly_budget_cents: int = Field(default=180_000, ge=10_000, le=2_000_000)
+    # People sharing the home besides the student.
+    roommates: int = Field(default=0, ge=0, le=MAX_ROOMMATES)
+    # With roommates: a bedroom each, or up to two people in one.
+    bedroom: BedroomChoice = "own"
+    # A town or neighborhood the address has to name.
+    area: str | None = Field(default=None, min_length=2, max_length=60)
     max_commute_minutes: int = Field(default=30, ge=5, le=120)
     travel_mode: TravelMode = "transit"
     housing_type: HousingTypeFilter = "any"
@@ -172,11 +192,21 @@ class Commute(BaseModel):
 
 
 class BudgetBreakdown(BaseModel):
+    """One person's monthly cost. A whole home's costs are split evenly between the people in it;
+    a room's rent is already one person's and is never split."""
+
     # The known monthly cost held against the budget, on the basis the user chose.
     basis: BudgetBasis
     known_recurring_cost_cents: int
     # Every known monthly cost: rent, mandatory fees and utilities.
     total_known_monthly_cents: int
+    # How many people the costs were split between. 1 when they weren't.
+    split_between: int = 1
+    # Before the split, on the same basis. Always for the entire home, or for the one room.
+    unsplit_cost_cents: int
+    # There are roommates, but the source doesn't say if this rent is for a room or the entire
+    # home. The figures above are the full rent, so a share could be lower.
+    split_unclear: bool = False
     unknown_recurring_items: list[Literal["mandatory_fees", "utilities"]]
     # Never part of a monthly figure. None means unknown.
     one_time_costs_cents: int | None
@@ -314,8 +344,63 @@ class DescribedPreferences(BaseModel):
     min_bedrooms: int | None = None
     budget_basis: BudgetBasis | None = None
     priority: Priority | None = None
+    roommates: int | None = None
+    bedroom: BedroomChoice | None = None
+    area: str | None = None
     # What the user should check or set themselves.
     unclear: list[str]
+
+
+AssistantTopic = Literal["campus", "budget", "roommates", "commute", "mode", "confirm"]
+
+
+class StatedSettings(BaseModel):
+    """What a student has said so far. None means they haven't, so it can still be asked."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    campus_id: str | None = Field(default=None, min_length=1, max_length=64)
+    max_monthly_budget_cents: int | None = Field(default=None, ge=10_000, le=2_000_000)
+    # A budget for everyone, held until we know how many people it covers.
+    group_budget_cents: int | None = Field(default=None, ge=10_000, le=12_000_000)
+    roommates: int | None = Field(default=None, ge=0, le=MAX_ROOMMATES)
+    bedroom: BedroomChoice | None = None
+    area: str | None = Field(default=None, min_length=2, max_length=60)
+    max_commute_minutes: int | None = Field(default=None, ge=5, le=120)
+    travel_mode: TravelMode | None = None
+    housing_type: HousingTypeFilter | None = None
+    move_in_date: date | None = None
+    min_bedrooms: int | None = Field(default=None, ge=1, le=6)
+    budget_basis: BudgetBasis | None = None
+    priority: Priority | None = None
+
+
+class AssistantRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Empty after the user picks a campus from the choices.
+    text: str = Field(max_length=500)
+    settings: StatedSettings = StatedSettings()
+    # The question on screen, so a bare "two" can be read as its answer.
+    asked: AssistantTopic | None = None
+    # Whether results are already on screen.
+    searched: bool = False
+
+
+class AssistantReply(BaseModel):
+    settings: StatedSettings
+    campus: Campus | None = None
+    # Several campuses fit. The user has to choose.
+    campus_choices: list[Campus] = []
+    reply: str
+    # The settings so far, in words, to check before the first search.
+    summary: list[str] = []
+    ask: AssistantTopic | None = None
+    # Answers the user can press instead of typing.
+    options: list[str] = []
+    action: Literal["ask", "confirm", "search", "compare", "explain", "none"]
+    sort: Literal["cost", "commute"] | None = None
+    compare: int | None = None
 
 
 class ImportRowError(BaseModel):
