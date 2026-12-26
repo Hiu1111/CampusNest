@@ -428,7 +428,7 @@ function LoadedResults({
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className="min-h-11 w-24 font-semibold transition-colors focus-visible:-outline-offset-4 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:focus-visible:outline-white"
+              className="min-h-11 w-24 font-semibold focus-visible:-outline-offset-4 aria-pressed:bg-ink aria-pressed:text-white aria-pressed:focus-visible:outline-white"
             >
               {v === "list" ? "List" : "Map"}
             </button>
