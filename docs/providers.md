@@ -112,7 +112,7 @@ read 2026-12-25:
 
 | Condition | CampusNest |
 |---|---|
-| All of the app's code is public under an OSI-approved license. Light prototype testing first is fine | **Owner has committed to this.** MIT license added; the repository isn't public yet, so testing only until then |
+| All of the app's code is public under an OSI-approved license. Light prototype testing first is fine | **Owner has committed to this.** Done: MIT license, public at <https://github.com/Hiu1111/CampusNest> |
 | Not commercial: no ads, payments or paid features | Owner confirmed |
 | Every request names the app, its version and a contact | Built in; won't start without a contact |
 | Get in touch above 720 routing requests in 24 hours | Stops at 100 in any 24 hours and 1,000 in any 31 days |

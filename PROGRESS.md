@@ -10,7 +10,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 | RentCast live listings, before Phase 4 | **Complete, 2026-12-25.** Tested live at all 7 campuses |
 | Live commute times, before Phase 4 | **Complete, 2026-12-25.** Tested live at all 7 campuses |
 | 4. Multi-agent orchestration | **Complete, 2026-12-25.** Optional AI built, never run live |
-| 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** Not published, not deployed, no pilot yet |
+| 5. Usability, deployment, pilot | **Built and tested, 2026-12-25.** [Published](https://github.com/Hiu1111/CampusNest), not deployed, no pilot yet |
 
 ## Phase 5 checklist
 
@@ -25,8 +25,10 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
 - [x] MIT license; local Git repository; a check that blocks private files and contact details
 - [x] GitHub Actions, Dockerfile and Render blueprint written
 - [x] README with diagrams, screenshots and results; architecture, deployment and pilot guides
-- [ ] CI and the Docker image have never run: that needs GitHub or Docker
-- [ ] Publishing, deploying and the pilot: see the [launch checklist](docs/launch-checklist.md)
+- [x] Published at <https://github.com/Hiu1111/CampusNest> after a review of every file, commit and screenshot
+- [x] CI passes on GitHub, including the first build of the Docker image
+- [x] Two tests that failed only on GitHub's slower machines fixed: both acted before the page was ready
+- [ ] Deploying and the pilot: see the [launch checklist](docs/launch-checklist.md)
 
 ## Phase 4 checklist
 
@@ -71,7 +73,7 @@ Brief: [CampusNest_Build_Plan.md](CampusNest_Build_Plan.md)
   walk; slow driving lookups; walks labeled as transit; a doubtful $519 home ranked first
 - [x] Connecticut's missing local buses disclosed, and never used to rule a home out
 - [x] License file
-- [ ] Before other people use it: public repository
+- [x] Public repository
 
 ## Phase 3 checklist
 
